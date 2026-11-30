@@ -9,7 +9,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'docs', 'drawings');
-const DATE = '2026-11-20';
+const DATE = '2026-11-30';
 
 let lang = 'zh';
 const T = (zh, en) => (lang === 'zh' ? zh : en);
@@ -221,12 +221,20 @@ function artPanels(x0, y0) {
 }
 // frame corner plan
 function detailCorner(x0, y0) {
-  const c = 0.45, cx = x0 + 6, cy = y0 + 37;
+  const c = 0.5, cx = x0 + 6, cy = y0 + 38;
   const Q = (xx, dd) => [cx + xx * c, cy - dd * c];
   let s = R(...Q(0, 30), 90 * c, 30 * c, 'wdp') + R(...Q(0, 75), 30 * c, 45 * c, 'wdp') + R(...Q(0, 40), 30 * c, 40 * c, 'hid');
-  [10, 20].forEach(xx => { s += Ln(...Q(xx, -3), ...Q(xx, 50), 'hid'); });
-  s += Tx(...Q(55, 12), 'B', { size: 2.6, w: 700, a: 'middle' }) + Tx(...Q(15, 62), 'C', { size: 2.6, w: 700, a: 'middle' });
-  s += para(x0 + 62, y0 + 6, T('B 通长；C 顶在 B 内侧。从 B 外面打 2 颗 4×60 进 C 的端面，接缝上白乳胶。虚线方块是之后立柱 A 的位置。', 'B runs through; C butts against its inside face. Two 4×60 screws through B into the end of C, glue in the joint. The dashed square is where post A goes later.'), 86, 2.3, 1.45).svg;
+  s += `<line x1="${f(Q(15, -4)[0])}" y1="${f(Q(15, -4)[1])}" x2="${f(Q(15, 60)[0])}" y2="${f(Q(15, 60)[1])}" stroke="#c0392b" stroke-width="0.6"/>`;
+  [[8, 22], [22, 8]].forEach(([xx, dd]) => { s += `<circle cx="${f(Q(xx, dd)[0])}" cy="${f(Q(xx, dd)[1])}" r="1.1" fill="#2f6fb5"/>`; });
+  s += Tx(...Q(55, 12), 'B', { size: 2.6, w: 700, a: 'middle' }) + Tx(...Q(15, 66), 'C', { size: 2.6, w: 700, a: 'middle' });
+  s += Tx(Q(0, 0)[0], Q(0, -9)[1], T('↓ 前（外侧在左）', '↓ Front (outside on the left)'), { size: 2, cls: 'mut' });
+  let ty = y0 + 4;
+  const item = (mark, text) => { s += mark(x0 + 56, ty - 0.8); const pr = para(x0 + 61, ty, text, 84, 2.2, 1.42); s += pr.svg; ty += pr.h + 1.6; };
+  item((x, y) => `<line x1="${x - 2}" y1="${y}" x2="${x + 2}" y2="${y}" stroke="#c0392b" stroke-width="0.6"/>`,
+    T('框角螺丝 4×60 ×2：从 B 外面打进 C 端面，在 C 的中线上（离侧面 15），高度离框外表面 22 和 32 mm（底框从底面量，顶框从顶面量）。', 'Corner screws 4×60 ×2: through B into the end of C, on C\'s centre line (15 from the side face), 22 and 32 mm from the frame\'s outer face (bottom face for the bottom frame, top face for the top frame).'));
+  item((x, y) => `<circle cx="${x}" cy="${y}" r="1.1" fill="#2f6fb5"/>`,
+    T('立柱螺丝 4×60 ×2（第 3、4 步）：斜对角，离侧面 8 / 离前面 22，和离侧面 22 / 离前面 8。后面的立柱从后面量。', 'Post screws 4×60 ×2 (steps 3 and 4): diagonally apart, 8 from the side / 22 from the front, and 22 / 8. Measure back posts from the back face.'));
+  s += para(x0 + 56, ty + 0.5, T('这样框架螺丝、阳光板螺丝在木头里不会撞上。虚线方块是立柱 A 的位置。', 'Placed like this, frame screws and panel screws never meet in the wood. The dashed square is where post A goes.'), 89, 2.1, 1.42, { cls: 'mut' }).svg;
   return s;
 }
 // diagonal check
@@ -244,12 +252,12 @@ function detailFix(x0, y0) {
   let s = R(...P(0, 0), 40 * d, 24 * d, 'wd');
   s += R(...P(0, -2), 55 * d, 2 * d, 'panS');
   s += R(...P(12, -2), 6 * d, 2 * d, 'of');
-  s += R(...P(6, -3.6), 18 * d, 1.6 * d, 'washer') + R(...P(11, -6.2), 8 * d, 2.6 * d, 'steel') + R(...P(13, -3.6), 4 * d, 25 * d, 'steel');
-  s += leader(...P(16, -5), dx + 72, dy - 9, T('4×25 盘头自攻螺丝 + M6 加大垫圈', '4×25 pan-head screw + M6 large washer'));
+  s += R(...P(6, -3.6), 18 * d, 1.6 * d, 'washer') + R(...P(11, -6.2), 8 * d, 2.6 * d, 'steel') + R(...P(13, -3.6), 4 * d, 12 * d, 'steel');
+  s += leader(...P(16, -5), dx + 72, dy - 9, T('4×12 盘头自攻螺丝 + M6 加大垫圈', '4×12 pan-head screw + M6 large washer'));
   s += leader(...P(45, -1), dx + 72, dy - 2, T('阳光板，Ø6 孔', 'Twin-wall sheet, Ø6 hole'));
   s += leader(...P(30, 12), dx + 72, dy + 8, T('木框（任一根木方）', 'Frame (any strip)'));
   s += dimH(P(0, 0)[0], P(15, 0)[0], P(0, 24)[1] + 4, '15', P(0, 24)[1] + 0.4, P(15, 24)[1] + 0.4);
-  s += para(dx + 72, dy + 15, T('孔比螺丝大 2 mm，留热胀余量。拧到垫圈刚贴紧就停，再回拧 1/4 圈。', 'The hole is 2 mm larger than the screw for expansion. Stop when the washer seats, then back off a quarter turn.'), 70, 2.2, 1.45).svg;
+  s += para(dx + 72, dy + 15, T('只吃进木头约 9 mm，留在木方外层，不会和框架螺丝打架。孔比螺丝大 2 mm，留热胀余量。拧到垫圈刚贴紧就停，再回拧 1/4 圈。', 'It bites only about 9 mm, in the outer layer of the strip, so it never meets a frame screw. The hole is 2 mm larger than the screw for expansion. Stop when the washer seats, then back off a quarter turn.'), 70, 2.2, 1.45).svg;
   return s;
 }
 // hinge and latch plan view (from above)
@@ -369,7 +377,7 @@ function tools() {
   const prep = [
     T('找一块至少 1 m × 1 m 的平整台面或地面。', 'Work on a flat area at least 1 m × 1 m.'),
     T('按编号把木料分好：A 立柱 600 ×4、B 640 ×4、C 640 ×4、D 683 ×2、E 566 ×2，用铅笔写上字母。B 和 C 一样长，随便分，但分好后别混。', 'Sort the strips and pencil the letters: A 600 ×4, B 640 ×4, C 640 ×4, D 683 ×2, E 566 ×2. B and C are the same length; split them any way but keep them apart.'),
-    T('每颗木螺丝都先钻引孔，否则木方容易裂。', 'Pre-drill every wood screw or the strips may split.'),
+    T('每颗木螺丝都先钻引孔，否则木方容易裂。螺丝位置按说明书标的打，框架螺丝和阳光板螺丝才不会在木头里撞上。', 'Pre-drill every wood screw or the strips may split. Put the screws where the manual says, so frame screws and panel screws never meet in the wood.'),
     T('白乳胶 30 分钟初固，24 小时全干；初固后就能继续装。', 'PVA glue grabs in 30 minutes and cures in 24 hours; you can carry on after it grabs.'),
     T('阳光板的保护膜先别撕，装板时再撕朝木框那面。', 'Leave the film on the sheets; peel the side facing the frame when fitting.')
   ];
@@ -448,9 +456,9 @@ function steps(P) {
       parts: [['B', 2], ['C', 2], ['H5', 8], ['G1', T('适量', 'some')]],
       ops: [
         T('在平整台面上摆成矩形：两根 B 放前后，两根 C 夹在中间，都是 40 那面立着（高 40）。外形应为 640 × 700。', 'Lay out a rectangle on a flat surface: two B front and back, two C between, all standing on edge (40 high). It should measure 640 × 700.'),
-        T('每个角在 B 外侧画 2 个点，对准 C 端面中线，上下各离边约 12 mm。', 'At each corner mark two points on the outside of B, on the centre line of C\'s end, about 12 mm from top and bottom.'),
+        T('每个角在 B 外侧画 2 个点：对准 C 端面中线（离侧面 15 mm），高度离底面 22 和 32 mm（见下图）。', 'At each corner mark two points on the outside of B: on the centre line of C\'s end (15 mm from the side face), 22 and 32 mm up from the bottom face (see below).'),
         T('Ø3 钻头穿过 B，再钻进 C 约 25 mm。', 'Drill Ø3 through B and about 25 mm into C.'),
-        T('接缝涂白乳胶，对齐，每角打 2 颗 4×60。', 'Glue the joint, line it up and drive two 4×60 screws per corner.'),
+        T('接缝涂白乳胶，对齐，每角打 2 颗 4×60，螺丝头拧到略低于木面。', 'Glue the joint, line it up and drive two 4×60 screws per corner, heads slightly below the surface.'),
         T('量两条对角线，相差 ≤2 mm。等胶初固约 30 分钟。', 'Check the diagonals are within 2 mm. Let the glue grab for about 30 minutes.')
       ],
       notes: [T('底框先不要装到底板上：下一步立柱的螺丝要从底框下面往上打。', 'Do not fix the frame to the base yet: the post screws go up through it next.')]
@@ -463,10 +471,10 @@ function steps(P) {
         T('把底框架在两条垫木上，让底面悬空。', 'Set the bottom frame on two battens so its underside is clear.'),
         T('立柱端面涂白乳胶，立在四角：30 那面朝前后，40 那面朝左右，外侧和底框外沿齐平。用 F 夹夹住。', 'Glue the post end and stand it on a corner: 30 mm faces front and back, 40 mm faces left and right, outer faces flush with the frame. Clamp it.'),
         T('从底框下面对着立柱钻 Ø3 引孔（穿过 40 mm 的框梁，再进立柱约 20 mm）。', 'From underneath, drill Ø3 through the 40 mm rail and about 20 mm into the post.'),
-        T('每根立柱打 2 颗 4×60，两颗斜对角布置，离立柱边至少 8 mm。', 'Two 4×60 screws per post, diagonally apart and at least 8 mm from its edges.'),
+        T('每根立柱打 2 颗 4×60，斜对角：一颗离侧面 8、离前（后）面 22 mm，另一颗离侧面 22、离前（后）面 8 mm（见第 2 步下图）。螺丝头拧到略低于底面，底框才能平放在底板上。', 'Two 4×60 screws per post, diagonally apart: one 8 mm from the side face and 22 mm from the front (or back) face, the other 22 and 8 (see the sketch in step 2). Sink the heads below the bottom face so the frame sits flat on the base.'),
         T('用直角尺检查立柱是否垂直。可选：内侧加 L 角码。', 'Check the posts are square to the frame. Optional: an L bracket on the inside.')
       ],
-      notes: [T('只有下端固定时立柱会晃，装上顶框后就稳了。', 'The posts wobble until the top frame is on.')]
+      notes: [T('只有下端固定时立柱会晃，装上顶框后就稳了。装顶框时最好有人帮忙扶，或用木条临时斜撑。', 'The posts wobble until the top frame is on. Have someone hold them while you fit it, or tack a temporary diagonal batten on.')]
     }),
     stepPage({
       num: 4, title: T('顶框与底板', 'Top frame and base'), sub: T('顶框做法同底框；最后把整个框架装到底板上。', 'Build the top frame like the bottom one, then fix the whole frame to the base.'),
@@ -474,11 +482,11 @@ function steps(P) {
       detail: detailDiag, detailTitle: T('检查方正', 'Check for square'),
       parts: [['B', 2], ['C', 2], ['H5', 16], ['F', 1], ['H6', 16], ['G1', T('适量', 'some')]],
       ops: [
-        T('按第 2 步拼好顶框（同样 640 × 700，8 颗 4×60），等胶初固。', 'Build the top frame as in step 2 (640 × 700, eight 4×60), let the glue grab.'),
-        T('顶框压在立柱上，外沿对齐。从上往下钻 Ø3 引孔，每根立柱打 2 颗 4×60。', 'Set it on the posts, edges flush. Drill Ø3 down into each post and drive two 4×60.'),
+        T('按第 2 步拼好顶框（同样 640 × 700，8 颗 4×60，高度从顶面量 22、32 mm），等胶初固。', 'Build the top frame as in step 2 (640 × 700, eight 4×60, measured 22 and 32 mm from its top face), let the glue grab.'),
+        T('顶框压在立柱上，外沿对齐。从上往下钻 Ø3 引孔，每根立柱打 2 颗 4×60（位置同第 3 步），螺丝头低于顶面。', 'Set it on the posts, edges flush. Drill Ø3 down into each post and drive two 4×60 (positions as in step 3), heads below the top face.'),
         T('量前面、侧面、顶面的对角线，都在 2 mm 以内。', 'Check the diagonals on the front, side and top; all within 2 mm.'),
-        T('底板放平，框架放上去：前面齐平，左、右、后各留 5 mm。', 'Lay the base flat and set the frame on it: flush at the front, 5 mm in at the left, right and back.'),
-        T('从底板下面钻 Ø3 引孔，用 4×40 固定，每边 3–4 颗，避开立柱下面的螺丝。', 'From underneath drill Ø3 and screw up with 4×40, 3–4 per side, clear of the post screws.')
+        T('把框架倒过来（顶框着地），底板也翻过来盖在底框上：前面齐平，左、右、后各多出 5 mm。用铅笔沿框架内外描出木方的位置。', 'Turn the frame upside down (top frame on the floor) and lay the base on the bottom frame, also upside down: flush at the front, 5 mm over at the left, right and back. Pencil round the strips.'),
+        T('在木方中线上从上往下钻 Ø3 引孔，用 4×40 固定，每边 4 颗，离角 ≥80 mm（避开立柱螺丝）。装好后整个翻正。', 'Drill Ø3 down on the strips\' centre lines and drive 4×40, four per side, at least 80 mm from the corners (clear of the post screws). Turn the whole thing upright.')
       ],
       notes: [T('可选：底板四角装橡胶脚垫。', 'Optional: rubber feet under the base corners.')]
     }),
@@ -488,9 +496,9 @@ function steps(P) {
       detail: detailFix, detailTitle: T('螺丝怎么装', 'How each screw goes in'),
       parts: [['P1', 2], ['P2', 1], ['H3', 47], ['H4', 47]],
       ops: [
-        T('撕掉侧板朝内那面的保护膜。孔道竖着，前沿和立柱前面齐平，上下和框架齐平，用纸胶带临时固定。', 'Peel the inner film of a side panel. Channels vertical, front edge flush with the post fronts, top and bottom flush with the frame; tape it in place.'),
-        T('透过板上每个 Ø6 孔，用 Ø3 钻头给木头钻约 18 mm 深的引孔（钻头上贴胶带做记号）。', 'Through each Ø6 hole drill a Ø3 pilot about 18 mm into the wood (tape on the bit as a depth mark).'),
-        T('装 4×25 盘头自攻螺丝 + M6 加大垫圈：先四角，再每条边从中间往两端。', 'Fit 4×25 pan-head screws with M6 large washers: corners first, then each edge from the middle outward.'),
+        T('撕掉侧板朝内那面的保护膜；外面的膜沿四边揭开约 3 cm（不然会被垫圈压住撕不掉）。板立在底板多出来的 5 mm 边上，孔道竖着，前沿和立柱前面齐平，用纸胶带临时固定。', 'Peel the inner film of a side panel, and peel the outer film back about 3 cm round the edges (or the washers trap it). Stand the panel on the 5 mm of base that sticks out, channels vertical, front edge flush with the post fronts; tape it in place.'),
+        T('透过板上每个 Ø6 孔，用 Ø3 钻头给木头钻约 10 mm 深的引孔（钻头上贴胶带做记号）。', 'Through each Ø6 hole drill a Ø3 pilot about 10 mm into the wood (tape on the bit as a depth mark).'),
+        T('装 4×12 盘头自攻螺丝 + M6 加大垫圈（4 mm 板用 4×14）：先四角，再每条边从中间往两端。', 'Fit 4×12 pan-head screws with M6 large washers (4×14 for 4 mm sheet): corners first, then each edge from the middle outward.'),
         T('另一块侧板同样装。', 'Fit the other side panel the same way.'),
         T('最后装后板：两边盖住侧板的后沿，同样钻引孔、装螺丝。', 'Fit the back panel last, covering the rear edges of the side panels.')
       ],
@@ -506,7 +514,7 @@ function steps(P) {
       ops: [
         T('撕掉顶板朝内的保护膜，孔道前后向，Ø50 过线孔在右后角。', 'Peel the inner film. Channels front to back; the Ø50 hole goes at the back right.'),
         T('前沿和框架前面齐平，盖住侧板和后板的上沿，用纸胶带临时固定。', 'Front edge flush with the frame front, covering the top edges of the side and back panels; tape it in place.'),
-        T('透过孔钻 Ø3 引孔，装 4×25 螺丝 + 大垫圈。', 'Drill Ø3 pilots through the holes and fit 4×25 screws with large washers.'),
+        T('外膜沿四边揭开，透过孔钻约 10 mm 深的 Ø3 引孔，装 4×12 螺丝 + 大垫圈。', 'Peel the outer film back round the edges, drill Ø3 pilots about 10 mm deep through the holes and fit 4×12 screws with large washers.'),
         T('可选：转角缝和板与底板之间的缝打一道中性透明硅酮胶。', 'Optional: run neutral-cure clear silicone along the corner and bottom gaps.')
       ],
       notes: [
@@ -520,9 +528,9 @@ function steps(P) {
       parts: [['D', 2], ['E', 2], ['H5', 8], ['G1', T('适量', 'some')], ['P4', 1], ['H3', 16], ['H4', 16]],
       ops: [
         T('两根竖梃 D（683）放左右，两根横档 E（566）夹在上下两端之间，40 那面朝前。外形应为 646 × 683。', 'Two stiles D (683) left and right, two rails E (566) between their ends, 40 mm faces to the front. It should measure 646 × 683.'),
-        T('在竖梃外侧钻 Ø3 引孔，穿过 40 mm 进横档约 20 mm。接缝涂胶，每角打 2 颗 4×60。', 'Drill Ø3 through the outside of each stile, 40 mm, and about 20 mm into the rail. Glue and drive two 4×60 per corner.'),
+        T('在竖梃外侧面的中线上（离正面 15 mm）钻 Ø3 引孔，穿过 40 mm 进横档约 20 mm。接缝涂胶，每角打 2 颗 4×60（离横档上下边各 12 mm）。', 'On the centre line of each stile\'s outer edge (15 mm from the front), drill Ø3 through the 40 mm and about 20 mm into the rail. Glue and drive two 4×60 per corner, 12 mm in from the rail\'s edges.'),
         T('量两条对角线，相差 ≤2 mm。', 'Check the diagonals are within 2 mm.'),
-        T('门板孔道竖着，四边和门框对齐，透过孔钻引孔，装 4×25 螺丝 + 大垫圈。', 'Door panel channels vertical, edges flush with the frame; drill pilots through the holes and fit 4×25 screws with large washers.')
+        T('门板孔道竖着，四边和门框对齐，透过孔钻约 10 mm 深的引孔，装 4×12 螺丝 + 大垫圈。', 'Door panel channels vertical, edges flush with the frame; drill pilots about 10 mm deep through the holes and fit 4×12 screws with large washers.')
       ],
       notes: [T('门板装好后门框就不会变形，所以一定先量好方正再装门板。', 'Once the panel is on the door cannot rack, so square it first.')]
     }),
@@ -538,7 +546,7 @@ function steps(P) {
         T('搭扣 2 个，中心高 260、420 mm。扣体装在右侧板外靠前沿（下面是右前立柱），关上门再把挂钩装在门框右侧面。', 'Two latches centred 260 and 420 mm up. Body on the right side panel near the front (post behind); close the door and fit the hook on the door\'s right edge.'),
         T('扣上后门要贴紧框，太松就把挂钩往后挪 1–2 mm。开关几次确认不卡。', 'Latched, the door should press on the frame; if loose move the hook back 1–2 mm. Open and close a few times.')
       ],
-      notes: [T('自带螺丝短于 16 mm 时，穿阳光板那一侧改用 4×25 沉头自攻螺丝。', 'If the supplied screws are shorter than 16 mm, use 4×25 countersunk wood screws on the sheet side.')]
+      notes: [T('自带螺丝短于 16 mm 时，穿阳光板那一侧改用 4×16 沉头自攻螺丝。', 'If the supplied screws are shorter than 16 mm, use 4×16 countersunk wood screws on the sheet side.')]
     }),
     stepPage({
       num: 9, title: T('放入 A1 与走线', 'Fit the A1 and cables'), sub: T('最后一步：放打印机、走线、检查。', 'Last step: printer, cables, final check.'),

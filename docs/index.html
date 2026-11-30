@@ -333,14 +333,14 @@ const I18N = {
     glue_h: '怎么固定：螺丝和胶各用在哪', glue_h2: '透明板为什么不用胶',
     fix_table: `<table class="fix"><tr><th>部位</th><th>用什么固定</th></tr>
 <tr><td>木框接缝（框角、立柱、门框角）</td><td>白乳胶 + 4×60 十字沉头自攻螺丝，先打 Ø3 引孔</td></tr>
-<tr><td>底框 → 底板</td><td>4×40 十字沉头自攻螺丝，从下方打</td></tr>
-<tr><td>阳光板 → 木框</td><td>4×25 十字盘头自攻螺丝 + M6 加大平垫圈；<b>不用胶</b>，拧到垫圈贴紧即停</td></tr>
+<tr><td>底框 → 底板</td><td>4×40 十字沉头自攻螺丝，框架倒放、底板盖上去从上往下打</td></tr>
+<tr><td>阳光板 → 木框</td><td>4×12 十字盘头自攻螺丝 + M6 加大平垫圈（4 mm 板用 4×14）；<b>不用胶</b>，拧到垫圈贴紧即停</td></tr>
 <tr><td>合页（门左侧）</td><td>合页自带螺丝，穿过侧板进立柱</td></tr>
 <tr><td>搭扣（门右侧）</td><td>搭扣自带螺丝：扣体装在右侧板外（下面是立柱），挂钩装在门框右侧面</td></tr>
 <tr><td>可选：门封、板材衬垫</td><td>背胶泡棉条 3×10</td></tr>
 <tr><td>可选：阳光板切口、缝隙</td><td>铝箔胶带封切口；中性透明硅酮胶补缝</td></tr></table>`,
     glue_note: '结论：螺丝 + 大平垫圈固定板材，胶只用在木头接木头上。不要把板材整面胶死在木框上：板材热胀比木头大得多，胶死后会翘曲或开裂。阳光板是中空的：垫圈要大，拧到刚贴紧就停；孔道竖着放；两个敞开的切口边贴铝箔胶带封住。',
-    glue: `<div><span class="pill good">推荐</span><p><b>（可选）单面 EVA 泡棉条 3×10 mm</b> 贴在木框上当衬垫，板材压在上面用 4×25 盘头自攻螺丝 + 大垫圈固定。可拆、密封、能吸收热胀。</p></div>
+    glue: `<div><span class="pill good">推荐</span><p><b>（可选）单面 EVA 泡棉条 3×10 mm</b> 贴在木框上当衬垫，板材压在上面用 4×16 盘头自攻螺丝 + 大垫圈固定。可拆、密封、能吸收热胀。</p></div>
 <div><span class="pill good">推荐</span><p><b>中性透明硅酮胶（中性玻璃胶）</b>只用于转角缝、底边缝补缝。固化后仍有弹性，对 PC 板安全。</p></div>
 <div><span class="pill warn">可用</span><p><b>MS 改性硅烷胶 / VHB 泡棉双面胶</b>：想少打螺丝时可以用作辅助粘接，但仍保留四角和中间的螺丝。</p></div>
 <div><span class="pill bad">别用</span><p><b>502 / 瞬干胶</b>会让 PC 发白和应力开裂；<b>酸性玻璃胶</b>放出醋酸，会让 PC 起银纹；<b>万能胶 / 氯丁胶</b>含溶剂，会咬花板面；<b>环氧硬胶大面积粘</b>太硬，热胀时拉裂板材。</p></div>`,
@@ -356,7 +356,7 @@ const I18N = {
     tips: `<li>木料用云杉或松木烘干料。所有木螺丝先打 Ø3 引孔，拧到贴合即停。</li>
 <li>每个框角都上白乳胶，干透前量两条对角线，相差 ≤2 mm。</li>
 <li>阳光板孔自己钻：按图纸孔位在保护膜上划线；Ø6 钻头低速，板垫废木板并压紧，带膜钻。</li>
-<li>钻好后板放到木框泡棉上，用 Ø3 钻头透过 Ø6 孔给木头钻约 18 mm 引孔，再装螺丝。</li>
+<li>钻好后板放到木框泡棉上，用 Ø3 钻头透过 Ø6 孔给木头钻约 10 mm 引孔，再装螺丝。</li>
 <li>Ø50 过线孔用开孔器或孔锯，先在中心钻 Ø6 小孔定位。</li>
 <li>板材螺丝从每条边中间往两端拧，最后再统一回拧 1/4 圈留余量。</li>
 <li>A1 居中摆放，前脚距前框内侧 ≥90 mm，后侧留线缆空间。</li>`,
@@ -392,14 +392,14 @@ const I18N = {
     glue_h: 'How everything is fixed', glue_h2: 'Why the panels are not glued',
     fix_table: `<table class="fix"><tr><th>Joint</th><th>Fixed with</th></tr>
 <tr><td>Frame joints (corners, posts, door corners)</td><td>PVA glue + 4×60 countersunk wood screws, Ø3 pilot holes</td></tr>
-<tr><td>Bottom frame → base</td><td>4×40 countersunk wood screws from below</td></tr>
-<tr><td>Twin-wall panels → frame</td><td>4×25 pan-head screws + M6 large flat washers; <b>no glue</b>, stop when the washer seats</td></tr>
+<tr><td>Bottom frame → base</td><td>4×40 countersunk wood screws; frame upside down, base laid on it, screwed from above</td></tr>
+<tr><td>Twin-wall panels → frame</td><td>4×12 pan-head screws + M6 large flat washers (4×14 for 4 mm sheet); <b>no glue</b>, stop when the washer seats</td></tr>
 <tr><td>Hinges (door left side)</td><td>Screws supplied with the hinges, through the side panel into the post</td></tr>
 <tr><td>Latches (door right side)</td><td>Screws supplied with the latches: body on the right side panel (post behind), hook on the door's right edge</td></tr>
 <tr><td>Optional: door seal, panel gaskets</td><td>Self-adhesive foam tape 3×10</td></tr>
 <tr><td>Optional: sheet cut ends, gaps</td><td>Foil tape over cut ends; neutral-cure silicone in gaps</td></tr></table>`,
     glue_note: 'Screws with large flat washers hold the panels; glue is used only on wood-to-wood joints. Do not glue a panel flat onto the frame: plastic expands much more than wood, so a glued panel warps or cracks. The sheet is hollow: use large washers, stop as soon as they seat, run the channels vertically and tape the two open cut edges with aluminium foil tape.',
-    glue: `<div><span class="pill good">Use</span><p><b>(Optional) single-sided EVA foam tape, 3×10 mm,</b> on the frame as a gasket. Press the panel onto it and fix with 4×25 pan-head screws and large flat washers. Removable, sealed, and it absorbs expansion.</p></div>
+    glue: `<div><span class="pill good">Use</span><p><b>(Optional) single-sided EVA foam tape, 3×10 mm,</b> on the frame as a gasket. Press the panel onto it and fix with 4×16 pan-head screws and large flat washers. Removable, sealed, and it absorbs expansion.</p></div>
 <div><span class="pill good">Use</span><p><b>Neutral-cure clear silicone</b> only to fill corner and bottom-edge gaps. It stays flexible and is safe on PC sheet.</p></div>
 <div><span class="pill warn">OK</span><p><b>MS polymer adhesive or VHB foam tape</b> can help if you want fewer screws, but keep the screws at the corners and mid-edges.</p></div>
 <div><span class="pill bad">Avoid</span><p><b>Cyanoacrylate (super glue)</b> fogs and stress-cracks PC. <b>Acetoxy (acid-cure) silicone</b> releases acetic acid that crazes PC. <b>Solvent contact cement</b> etches the surface. <b>Rigid epoxy over large areas</b> cracks the panel as it expands.</p></div>`,
@@ -415,7 +415,7 @@ const I18N = {
     tips: `<li>Use kiln-dried spruce or pine. Pre-drill Ø3 pilot holes for every wood screw and stop as soon as the parts pull tight.</li>
 <li>Glue every frame joint and check that the two diagonals differ by no more than 2 mm before the glue sets.</li>
 <li>Drill the sheet holes yourself: mark them on the film from the drawing; Ø6 bit at low speed, sheet on scrap wood and clamped, film on.</li>
-<li>Then set the sheet on the foam on the frame and drill a Ø3 pilot hole about 18 mm deep through each Ø6 hole before fitting the screws.</li>
+<li>Then set the sheet on the foam on the frame and drill a Ø3 pilot hole about 10 mm deep through each Ø6 hole before fitting the screws.</li>
 <li>For the Ø50 grommet holes use a hole cutter or hole saw, with a Ø6 centre hole first as a guide.</li>
 <li>Drive panel screws from the middle of each edge outward, then back each one off about a quarter turn.</li>
 <li>Centre the A1 with its front feet at least 90 mm from the inside of the front frame, and leave room behind it for cables.</li>`,
@@ -1066,10 +1066,10 @@ function computeBOM() {
     { id: 'H1', name: L('平合页（带螺丝）', 'Butt hinge (screws included)'), spec: L('2 寸（50 mm）', '2 in (50 mm)'), qty: 3, note: L('门左侧，铰轴在左前外角；用合页自带螺丝', 'Door left side, pin on the front-left outer corner; use the screws supplied') },
     { id: 'H2', name: L('搭扣（带螺丝）', 'Toggle latch (screws included)'), spec: L('小号平口搭扣，长约 40–60 mm', 'Small flat latch, about 40–60 mm long'), qty: 2, note: L('门右侧，高约 260、420 mm；用搭扣自带螺丝', 'Door right side, about 260 and 420 mm up; use the screws supplied') },
     reb ? { id: 'H3', name: L('沉头自攻螺丝（压条）', 'Countersunk wood screw (beads)'), spec: '3×16', qty: r10(beadScrews * 1.1), note: L(`压条共 ${beadScrews} 颗，间距 ≤150，打在木框上`, `${beadScrews} bead screws, ≤150 mm apart, into the frame`) }
-        : { id: 'H3', name: L('十字盘头自攻螺丝', 'Pan-head wood screw'), spec: '4×25', qty: r10(holes * 1.15), note: L(`固定阳光板，共 ${holes} 孔，含余量；穿过板后吃进木头约 17–20 mm`, `Panels, ${holes} holes plus spares; bites about 17–20 mm into the wood`) },
+        : { id: 'H3', name: L('十字盘头自攻螺丝', 'Pan-head wood screw'), spec: '4×12', qty: r10(holes * 1.15), note: L(`固定阳光板，共 ${holes} 孔，含余量；只吃进木头约 9 mm，不会和框架螺丝打架；4 mm 板用 4×14`, `Panels, ${holes} holes plus spares; bites only about 9 mm, clear of the frame screws; 4×14 for 4 mm sheet`) },
     { id: 'H4', name: L('M6 加大平垫圈', 'M6 large flat washer'), spec: L('6.4×18×1.6（外径 18）', '6.4×18×1.6 (18 mm OD)'), qty: reb ? 0 : r10(holes * 1.15), note: L('配 H3，分散压力，不压扁中空板', 'With H3; spreads the load so the hollow sheet is not crushed') },
     { id: 'H5', name: L('十字沉头自攻螺丝', 'Countersunk wood screw'), spec: '4×60', qty: 50, note: L('框角 16 + 立柱 16 + 门框 8，含余量', 'Frame corners 16 + posts 16 + door frame 8, plus spares') },
-    { id: 'H6', name: L('十字沉头自攻螺丝', 'Countersunk wood screw'), spec: '4×40', qty: 16, note: L('从底板下方固定框架，每边 3–4 颗', 'Frame to base from below, 3–4 per side') }
+    { id: 'H6', name: L('十字沉头自攻螺丝', 'Countersunk wood screw'), spec: '4×40', qty: 16, note: L('底板固定到框架，每边 4 颗', 'Base to frame, four per side') }
   ].filter(r => r.qty !== 0);
   const glue = [
     { id: 'G1', name: L('木工白乳胶', 'PVA wood glue'), spec: L('小瓶', 'Small bottle'), qty: 1, note: L('所有木-木接缝', 'All wood-to-wood joints') },
@@ -1191,22 +1191,22 @@ const STEPS = {
   zh: [
     ['底板', '650×705 底板先放平备用（可选：底面四角装橡胶脚垫）。框架在第 4 步装完顶框后才固定到底板上。'],
     ['底框', '4 根方条围成矩形：前后梁通长，侧梁夹在中间。每角白乳胶 + 2 颗 4×60 沉头自攻螺丝（先打 Ø3 引孔）。底框先不要装到底板上，立柱的螺丝要从底框下面打。'],
-    ['立柱', '把底框架在两条垫木上，底面悬空。4 根立柱站在底框四角，30 面朝前后。从底框下方打 4×60 进立柱端面，每根 2 颗斜对角布置（可选：内侧加 L 角码）。'],
-    ['顶框', '同底框的做法拼好后压在立柱顶上，4×60 向下固定。拧紧前量两条对角线，相差 ≤2 mm。然后把整个框架放到底板上（前面齐平，左右后各让 5 mm），从底板下方用 4×40 固定，每边 3–4 颗。'],
-    ['侧板与后板', '先把板钻好孔（划线、Ø6 钻孔）。可选：切口贴铝箔胶带、木框外表面贴泡棉条。板对齐后透过 Ø6 孔给木头钻 Ø3 引孔，用 4×25 盘头自攻螺丝 + M6 加大垫圈固定，孔道竖着放，从每条边中间往两端拧，拧到垫圈贴紧即停。后板压住侧板后沿。左侧板前沿中间那颗孔（离底约 340 mm）先不装螺丝，第 8 步由中间的合页压住。'],
+    ['立柱', '把底框架在两条垫木上，底面悬空。4 根立柱站在底框四角，30 面朝前后。从底框下方打 4×60 进立柱端面，每根 2 颗斜对角（一颗离侧面 8、离前后面 22 mm，另一颗反过来），避开框角螺丝（可选：内侧加 L 角码）。'],
+    ['顶框', '同底框的做法拼好后压在立柱顶上，4×60 向下固定。拧紧前量两条对角线，相差 ≤2 mm。然后把整个框架放到底板上（前面齐平，左右后各让 5 mm），框架倒过来、底板盖上去从上往下用 4×40 固定，每边 4 颗。'],
+    ['侧板与后板', '先把板钻好孔（划线、Ø6 钻孔）。可选：切口贴铝箔胶带、木框外表面贴泡棉条。板对齐后透过 Ø6 孔给木头钻 Ø3 引孔，用 4×12 盘头自攻螺丝 + M6 加大垫圈固定，孔道竖着放，从每条边中间往两端拧，拧到垫圈贴紧即停。后板压住侧板后沿。左侧板前沿中间那颗孔（离底约 340 mm）先不装螺丝，第 8 步由中间的合页压住。'],
     ['顶板', '同样方法固定，顶板盖住侧板和后板的上沿。可选：转角缝打中性透明硅酮胶。'],
-    ['门', '门框竖梃通长、横档夹中间，白乳胶 + 4×60 拼好并量对角线。门板用 4×25 盘头自攻螺丝 + 大垫圈固定在门框正面，它同时让门框保持方正。'],
+    ['门', '门框竖梃通长、横档夹中间，白乳胶 + 4×60 拼好并量对角线。门板用 4×12 盘头自攻螺丝 + 大垫圈固定在门框正面，它同时让门框保持方正。'],
     ['合页和搭扣', '左侧装 3 个平合页，两片合页在门关闭时处在同一平面（左侧面），用合页自带螺丝。右侧装 2 个搭扣，高约 260、420 mm：扣体装在右侧板外（下面是立柱），挂钩装在门框右侧面。可选：前框贴门封条、装拉手。'],
     ['放入 A1 并走线', 'A1 居中放置，前脚距前框内侧 ≥90 mm。电源线走后板过线孔；AMS lite 放箱外右侧，PTFE 管和线缆走顶板过线孔。']
   ],
   en: [
     ['Base', 'Set the 650×705 base board aside, flat (optional: rubber feet under the corners). The frame is fixed to it in step 4, after the top frame is on.'],
     ['Bottom frame', 'Make a rectangle from 4 strips: front and back rails run full width, side rails fit between them. Glue each corner and drive two 4×60 countersunk wood screws (pre-drill Ø3). Do not fix it to the base yet: the post screws go in from underneath.'],
-    ['Posts', 'Set the bottom frame on two battens so its underside is clear. Stand the 4 posts on the corners, 30 mm faces to the front and back. Drive two 4×60 screws per post up through the frame into the post end, diagonally apart (optional: an L bracket on the inside).'],
-    ['Top frame', 'Build it like the bottom frame, set it on the posts and screw down with 4×60. Before tightening, check that the diagonals differ by no more than 2 mm. Then set the whole frame on the base (flush at the front, 5 mm in at the sides and back) and screw it on from below with 4×40, 3–4 per side.'],
-    ['Side and back panels', 'Drill the sheets first (mark and drill the Ø6 holes). Optional: foil tape on the cut ends and foam tape on the frame. Line each sheet up, drill Ø3 pilot holes into the wood through the Ø6 holes and fix with 4×25 pan-head screws and M6 large washers, channels vertical, working from the middle of each edge outward and stopping as soon as the washers seat. The back panel covers the rear edges of the side panels. Leave the middle hole on the front edge of the left side panel (about 340 mm up) empty: the middle hinge covers it in step 8.'],
+    ['Posts', 'Set the bottom frame on two battens so its underside is clear. Stand the 4 posts on the corners, 30 mm faces to the front and back. Drive two 4×60 screws per post up through the frame into the post end, diagonally apart (one 8 mm from the side face and 22 mm from the front or back face, the other the other way round) so they miss the corner screws (optional: an L bracket on the inside).'],
+    ['Top frame', 'Build it like the bottom frame, set it on the posts and screw down with 4×60. Before tightening, check that the diagonals differ by no more than 2 mm. Then turn the frame upside down, lay the base on it (flush at the front, 5 mm in at the sides and back) and screw it on from above with 4×40, four per side.'],
+    ['Side and back panels', 'Drill the sheets first (mark and drill the Ø6 holes). Optional: foil tape on the cut ends and foam tape on the frame. Line each sheet up, drill Ø3 pilot holes into the wood through the Ø6 holes and fix with 4×12 pan-head screws and M6 large washers, channels vertical, working from the middle of each edge outward and stopping as soon as the washers seat. The back panel covers the rear edges of the side panels. Leave the middle hole on the front edge of the left side panel (about 340 mm up) empty: the middle hinge covers it in step 8.'],
     ['Top panel', 'Fix it the same way so it covers the top edges of the side and back panels. Optional: run neutral-cure clear silicone along the corner gaps.'],
-    ['Door', 'Stiles run full height with the rails between them. Glue, screw with 4×60 and check the diagonals. Fix the door panel to the front of the frame with 4×25 pan-head screws and large washers; it also keeps the frame square.'],
+    ['Door', 'Stiles run full height with the rails between them. Glue, screw with 4×60 and check the diagonals. Fix the door panel to the front of the frame with 4×12 pan-head screws and large washers; it also keeps the frame square.'],
     ['Hinges and latches', 'Fit 3 butt hinges on the left so both leaves lie flat on the left side when the door is closed, with the screws supplied. Fit 2 latches on the right, about 260 and 420 mm up: body on the right side panel (post behind), hook on the door frame\'s right edge. Optional: door seal on the front frame and a handle.'],
     ['Place the A1 and route cables', 'Centre the A1 with its front feet at least 90 mm from the inside of the front frame. Run the power cable through the back grommet. Keep the AMS lite outside on the right and bring its PTFE tube and cable in through the top grommet.']
   ]
@@ -1247,8 +1247,8 @@ function renderScheme() {
   $('#mountNote').textContent = state.mount === 'rebate'
     ? L('每个开口内边裁出 10 宽 × 4 深的口，板材（3 mm）+ 1 mm 泡棉正好与木框平齐，四周留 2 mm 伸缩间隙，外面用 20×5 木压条压住、螺丝打在木头上。板材不打孔，最不容易裂，外观也更整齐；需要修边机；普通木料店一般做不了止口裁口。',
         'Each opening gets a 10 × 4 mm rebate on its inner edge. The 3 mm panel on 1 mm foam sits flush with the frame with a 2 mm gap all round, held by 20×5 wooden beads screwed into the wood. No holes in the panels, so they cannot crack at the screws, and it looks tidier. Needs a router; most timber yards cannot cut stopped rebates.')
-    : L('默认方案。木方只需锯切，不开槽。板材盖在木框外表面，四周 Ø6 孔、4×25 盘头自攻螺丝 + M6 加大垫圈固定，不用胶，孔自己钻。下面垫泡棉条可选。',
-        'Default. The strips are only cut to length, no grooves. Panels lie on the outer faces of the frame, fixed through Ø6 holes with 4×25 pan-head screws and M6 large washers (foam tape underneath optional), no glue. You drill the holes yourself.');
+    : L('默认方案。木方只需锯切，不开槽。板材盖在木框外表面，四周 Ø6 孔、4×12 盘头自攻螺丝 + M6 加大垫圈固定，不用胶，孔自己钻。下面垫泡棉条可选。',
+        'Default. The strips are only cut to length, no grooves. Panels lie on the outer faces of the frame, fixed through Ø6 holes with 4×12 pan-head screws and M6 large washers (foam tape underneath optional), no glue. You drill the holes yourself.');
   $('#feedNote').textContent = {
     ams: L('AMS lite 放箱外右侧，PTFE 管和线缆走顶板过线孔。立柱 600 即可。', 'The AMS lite sits outside on the right; its PTFE tube and cable come in through the top. 600 mm posts are enough.'),
     top: L(`原装料架在机顶，机器总高约 ${SPOOL_TOP} mm（机身 430 + 料盘约 200）。立柱加长到 680，内高 720，料盘上方留约 90 mm 取放空间。不需要顶板过线孔。`,

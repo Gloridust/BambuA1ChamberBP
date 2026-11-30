@@ -136,7 +136,7 @@ When ordering:
 |---|---|---|---|---|
 | H1 | Butt hinge (screws included) | 2 in (50 mm) | 3 | Door left side, with the screws supplied |
 | H2 | Toggle latch (screws included) | Small flat latch, about 40–60 mm long | 2 | Door right side, with the screws supplied |
-| H3 | Pan-head wood screw | 4×25 | 100 | Panels (80 holes plus spares) |
+| H3 | Pan-head wood screw | 4×12 | 100 | Panels (80 holes plus spares); 4×14 for 4 mm sheet |
 | H4 | M6 large flat washer | 6.4×18×1.6 (18 mm OD) | 100 | With H3; spreads the load so the hollow sheet is not crushed |
 | H5 | Countersunk wood screw | 4×60 | 50 | Frame corners 16 + posts 16 + door frame 8; one size for all |
 | H6 | Countersunk wood screw | 4×40 | 16 | Frame to base, from below |
@@ -176,8 +176,8 @@ The plain-strip version has no grooves, so everything is held by screws. Glue is
 | Joint | Fixed with | Notes |
 |---|---|---|
 | Frame joints (corners, posts, door corners) | PVA glue + 4×60 countersunk wood screws | Glue every joint, then two screws; pre-drill Ø3 |
-| Bottom frame → base | 4×40 countersunk wood screws | From below, 3–4 per side |
-| Twin-wall panels → frame | 4×25 pan-head screws + M6 large washers | **No glue.** The Ø6 hole is 2 mm larger than the screw to allow for expansion; stop when the washer seats |
+| Bottom frame → base | 4×40 countersunk wood screws | Four per side; turn the frame upside down, lay the base on it and screw from above |
+| Twin-wall panels → frame | 4×12 pan-head screws + M6 large washers | **No glue.** The Ø6 hole is 2 mm larger than the screw to allow for expansion; stop when the washer seats |
 | Hinges (door left side) | Screws supplied with the hinges | Through the side panel into the post |
 | Latches (door right side) | Screws supplied with the latches | See the end of this section |
 | Optional: door seal, panel gaskets | Self-adhesive foam tape 3×10 | Keeps dust out better |
@@ -194,7 +194,7 @@ The plain-strip version has no grooves, so everything is held by screws. Glue is
 
 | Option | Verdict | How |
 |---|---|---|
-| Single-sided EVA foam tape, 3×10 | ✅ Optional | Stick it on the outer faces of the frame as a gasket, press the panel on and fix with 4×25 pan-head screws and large washers. Removable, sealed, and it absorbs expansion |
+| Single-sided EVA foam tape, 3×10 | ✅ Optional | Stick it on the outer faces of the frame as a gasket, press the panel on and fix with 4×16 pan-head screws and large washers. Removable, sealed, and it absorbs expansion |
 | Neutral-cure clear silicone | ✅ Use | Only for corner and bottom-edge gaps. It stays flexible and is safe on PC sheet |
 | MS polymer adhesive / VHB foam tape | ⚠️ OK | Helps if you want fewer screws, but keep the screws at the corners and mid-edges |
 | Cyanoacrylate (super glue) | ❌ Avoid | Fogs and stress-cracks PC |
@@ -212,7 +212,7 @@ Most timber yards only cut to length and cannot cut stopped rebates, so the defa
 
 | | Screwed on (default, plain strips) | Rebate + bead (optional, router needed) |
 |---|---|---|
-| How | Panel lies on the outer face of the frame, fixed through Ø6 holes with 4×25 pan-head screws and large washers (foam tape optional) | A 10 × 4 mm rebate along the inner edge of each opening; the panel sits in it flush with the frame, held by 20×5 wooden beads screwed into the wood |
+| How | Panel lies on the outer face of the frame, fixed through Ø6 holes with 4×12 pan-head screws and large washers (foam tape optional) | A 10 × 4 mm rebate along the inner edge of each opening; the panel sits in it flush with the frame, held by 20×5 wooden beads screwed into the wood |
 | Holes in panels | Yes, 16 per panel | None, so nothing can crack at a hole |
 | Room to expand | Ø6 holes give each screw ±1 mm | 2 mm gap all round; the panel moves freely |
 | Tools | Drill | Router with a rebate bit, or have the timber shop cut the rebates |
@@ -256,7 +256,18 @@ Two latches go on the door's right side, mounted on the side faces like the hing
 3. **Hook:** on the side of the door's right stile (the door's 30 mm right edge). Close the door, hook the lever over it, mark the position, then screw it on.
 4. **Adjust:** when latched the door should press against the frame; if it is loose, move the hook 1–2 mm back.
 
-If the screws supplied with the latch are shorter than 16 mm, use 4×25 countersunk wood screws for the body so they get through the sheet into the post.
+If the screws supplied with the latch are shorter than 16 mm, use 4×16 countersunk wood screws for the body so they get through the sheet into the post.
+
+### Screw positions: keeping screws from hitting each other
+
+The strips are only 30 mm thick. At each corner there are frame screws and post screws, and two or three panels screw into the same strip from different sides. Placed at random, the screws meet inside the wood (with 4×25 panel screws there were more than 40 such clashes). Placed as below, none do:
+
+- **Short panel screws, 4×12** (2–3 mm sheet; 4×14 for 4 mm sheet; add 3 mm if you use foam tape). They bite about 9 mm, staying in the outer layer of the strip, and the pilot holes are only 10 mm deep.
+- **Frame corners (B into C):** two screws on the centre line of C's end (15 mm from the side face), 22 and 32 mm from the frame's outer face (the bottom face for the bottom frame, the top face for the top frame).
+- **Posts (up or down into the post end):** two screws diagonally apart, one 8 mm from the side face and 22 mm from the front (or back) face, the other 22 mm from the side face and 8 mm from the front (or back) face.
+- **Base to frame (4×40):** four per side on the strip's centre line, between two panel holes, at least 80 mm from the corners.
+- **Door corners (D into E):** two screws on the centre line of the stile's edge (15 mm from the door's front face).
+- Drive every countersunk screw slightly below the surface. The bottom of the bottom frame, the top of the top frame and the outer faces of the rails are covered by the base or a panel, and a proud head stops the panel lying flat.
 
 ---
 
@@ -264,13 +275,13 @@ If the screws supplied with the latch are shorter than 16 mm, use 4×25 counters
 
 The Assembly tab in the 3D model shows each step.
 
-1. **Base:** fit a rubber foot at each corner under the 650×705 base board and set it aside. The frame goes on in step 4.
-2. **Bottom frame:** make a rectangle from four 640 strips, front and back rails full width, side rails between them. Glue each corner and drive two 4×60 screws (pre-drill Ø3). Do not fix it to the base yet: the post screws go in from underneath.
-3. **Posts:** set the bottom frame on two battens so its underside is clear. Stand the four 600 posts on the corners, 30 mm faces to the front and back. Drive two 4×60 screws per post up through the frame into the post end, diagonally apart. Optional: an L bracket on the inside.
-4. **Top frame:** build it like the bottom frame, set it on the posts and screw down with 4×60. Before tightening, check that the diagonals differ by no more than 2 mm. Then set the whole frame on the base (flush at the front, 5 mm in at the sides and back) and screw it on from below with 4×40, 3–4 per side.
-5. **Side and back panels:** drill the sheets first (see "Drilling the twin-wall sheet yourself" below; optional: foil tape on the cut ends and foam tape on the frame). Line each sheet up, drill pilot holes into the wood through the Ø6 holes and fix with 4×25 pan-head screws and M6 large washers, channels vertical. The back panel covers the rear edges of the side panels. Leave the middle hole on the front edge of the left side panel (about 340 mm up) empty: the middle hinge covers it in step 8.
+1. **Base:** set the 650×705 base board aside, flat (optional: rubber feet under the corners). The frame goes on in step 4.
+2. **Bottom frame:** make a rectangle from four 640 strips, front and back rails full width, side rails between them. Glue each corner and drive two 4×60 screws (pre-drill Ø3; positions under "Screw positions" above). Do not fix it to the base yet: the post screws go in from underneath.
+3. **Posts:** set the bottom frame on two battens so its underside is clear. Stand the four 600 posts on the corners, 30 mm faces to the front and back. Drive two 4×60 screws per post up through the frame into the post end, diagonally apart (see "Screw positions"). The posts wobble at this stage: have someone hold them while you fit the top frame, or tack a temporary diagonal batten on. Optional: an L bracket on the inside.
+4. **Top frame:** build it like the bottom frame, set it on the posts and screw down with 4×60. Before tightening, check that the diagonals differ by no more than 2 mm. Then turn the frame upside down (top frame on the floor) and lay the base on it, also upside down: flush at the front, 5 mm in at the sides and back. Drill Ø3 from above and drive 4×40, four per side, so you never have to work under the base. Turn it the right way up.
+5. **Side and back panels:** drill the sheets first (see "Drilling the twin-wall sheet yourself" below; optional: foil tape on the cut ends and foam tape on the frame). Stand each sheet on the 5 mm of base that sticks out, line it up, drill pilot holes about 10 mm into the wood through the Ø6 holes and fix with 4×12 pan-head screws and M6 large washers, channels vertical. The back panel covers the rear edges of the side panels. Leave the middle hole on the front edge of the left side panel (about 340 mm up) empty: the middle hinge covers it in step 8.
 6. **Top panel:** fix it the same way, covering the top edges of the side and back panels. Optional: fill the corner gaps with neutral-cure silicone.
-7. **Door:** stiles full height, rails between them; glue, screw with 4×60 and check the diagonals. Fix the door panel to the front of the frame with 4×25 pan-head screws and M6 large washers; it also keeps the frame square.
+7. **Door:** stiles full height, rails between them; glue, screw with 4×60 and check the diagonals. Fix the door panel to the front of the frame with 4×12 pan-head screws and M6 large washers; it also keeps the frame square.
 8. **Hinges and latches:** three butt hinges on the left, centred 90, 341.5 and 593 mm up, with the screws supplied; both leaves lie on the left side face when the door is closed (pin on the front-left outer corner; the door opens to about 180°), and the middle hinge covers the empty hole on the left side panel's front edge. Two latches on the right, see the end of section 4. Optional: door seal on the front frame and a handle.
 9. **Place the A1 and route cables:** centre the A1 with its front feet at least 90 mm from the inside of the front frame. Run the power cable through the back grommet. Keep the AMS lite outside on the right and bring its PTFE tube and cable in through the top grommet.
 
@@ -285,8 +296,8 @@ The supplier only cuts the sheets; you drill the holes. An ordinary drill with a
 
 1. **Mark:** leave the protective film on and mark the holes on it: centres 15 mm from the edge, no more than 175 mm apart, 5 per edge with the corners shared, 16 in all. The pitch for each panel is on sheet 5 of the drawings (167.5 / 162.5 and so on).
 2. **Drill:** lay the sheet flat on scrap wood and hold or clamp it down. Use the Ø6 bit at low speed with light pressure. Clamping stops the thin walls chattering and cracking. Leave the film on.
-3. **Align:** set the sheet on the frame (fit the foam tape first if you use it), then drill a Ø3 pilot hole about 18 mm deep into the wood through each Ø6 hole. The screws are then sure to meet the wood.
-4. **Screw:** 4×25 pan-head screw with an M6 large washer, from the middle of each edge outward; stop as soon as the washer seats, then back off a quarter turn.
+3. **Align:** set the sheet on the frame (fit the foam tape first if you use it), then drill a Ø3 pilot hole about 10 mm deep (tape on the bit as a depth mark) into the wood through each Ø6 hole. The screws are then sure to meet the wood.
+4. **Screw:** 4×12 pan-head screw with an M6 large washer (peel or cut the outer film back around each hole first, or the washer traps it), from the middle of each edge outward; stop as soon as the washer seats, then back off a quarter turn.
 5. **Grommet holes:** one Ø50 hole each in the back and top panels, with a Ø50 hole cutter or hole saw. Drill a small Ø6 centre hole first as a guide. Optional: fit a brush grommet.
 6. **Fan hole (optional):** a Ø116 hole is hard to cut by hand; skip the fan or use a jigsaw.
 

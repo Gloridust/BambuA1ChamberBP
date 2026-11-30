@@ -8,7 +8,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'docs', 'drawings');
-const DATE = '2026-11-08';
+const DATE = '2026-11-30';
 let variant = 'pure';  // 'pure' = plain strips (main), 'rebate' = rebate + bead
 const nSheets = () => (variant === 'pure' ? 5 : 8);
 
@@ -138,7 +138,7 @@ function sheet(n, title, scale, body) {
   tb += Ln(x0, y0 + 6.5, x1, y0 + 6.5, 'tb') + Ln(x0, y0 + 15, x1, y0 + 15, 'tb');
   tb += Tx(x0 + 1.5, y0 + 4.5, (variant === 'pure' ? T('拓竹 A1 木框封箱 · 外置供料 · 纯木方版', 'Bambu Lab A1 enclosure · external feed · plain strips') : T('拓竹 A1 木框封箱 · 外置供料 · 裁口压条版（需修边机）', 'Bambu Lab A1 enclosure · external feed · rebate + bead (router needed)')), { size: 2.3, cls: 'mut' });
   tb += Tx(x0 + 1.5, y0 + 12.3, title, { size: 4, w: 700 });
-  const cells = [[T('图号', 'Sheet'), `${n} / ${nSheets()}`, 18], [T('比例', 'Scale'), scale, 22], [T('单位', 'Units'), 'mm', 14], [T('日期', 'Date'), DATE, 26], [T('版本', 'Rev.'), 'v2', 25]];
+  const cells = [[T('图号', 'Sheet'), `${n} / ${nSheets()}`, 18], [T('比例', 'Scale'), scale, 22], [T('单位', 'Units'), 'mm', 14], [T('日期', 'Date'), DATE, 26], [T('版本', 'Rev.'), 'v3', 25]];
   let cx = x0;
   cells.forEach(([k, v, w], i) => {
     if (i) tb += Ln(cx, y0 + 15, cx, y1, 'tb');
@@ -552,7 +552,7 @@ function sheet7() {
 /* ---------- sheet 8: appendix, screw-on version ---------- */
 function sheet8() {
   let b = Tx(12, 15, T('附录：螺丝直固版（不裁口）', 'Appendix: screw-on version (no rebates)'), { size: 3.6, w: 700 });
-  b += para(12, 21, T('如果没有修边机、木料店也不能代裁口，就用这一版：所有方条都不裁口，透明板盖在木框外表面，用 ST4×25 + 大平垫圈固定（板材若换 4 mm 阳光板，见纯木方版图纸）。只有下表和透明板与裁口版不同，其余图纸照用（忽略裁口）。', 'Use this version if you have no router and the timber shop cannot cut rebates: no strip is rebated, and the panels lie on the outside of the frame, fixed with ST4×25 screws and large flat washers (for 4 mm twin-wall sheet see the plain-strip drawings). Only this sheet differs; the other sheets still apply (ignore the rebates).'), 270, 2.4, 1.5).svg;
+  b += para(12, 21, T('如果没有修边机、木料店也不能代裁口，就用这一版：所有方条都不裁口，透明板盖在木框外表面，用 4×12 盘头自攻螺丝 + 大平垫圈固定（板材若换 4 mm 阳光板，见纯木方版图纸）。只有下表和透明板与裁口版不同，其余图纸照用（忽略裁口）。', 'Use this version if you have no router and the timber shop cannot cut rebates: no strip is rebated, and the panels lie on the outside of the frame, fixed with 4×12 pan-head screws and large flat washers (for 4 mm twin-wall sheet see the plain-strip drawings). Only this sheet differs; the other sheets still apply (ignore the rebates).'), 270, 2.4, 1.5).svg;
   const t = table(12, 31, [{ w: 12, title: T('编号', 'ID') }, { w: 36, title: T('名称', 'Part') }, { w: 26, title: T('规格', 'Size'), a: 'end' }, { w: 12, title: T('数量', 'Qty'), a: 'middle' }], [
     ['A', T('立柱', 'Post'), '30×40×600', '4'], ['B', T('顶/底框 前后梁', 'Front/back rail'), '30×40×640', '4'], ['C', T('顶/底框 侧梁', 'Side rail'), '30×40×640', '4'],
     ['D', T('门框竖梃', 'Door stile'), '30×40×683', '2'], ['E', T('门框横档', 'Door rail'), '30×40×566', '2'], ['F', T('底板', 'Base board'), '650×705×15', '1']
@@ -638,7 +638,7 @@ function pSheet1(img) {
     T('木料：30×40 木方，云杉或松木烘干料（含水率 8–12%），四面刨光，挑直纹少节疤的（桐木也行，但握钉力差）。', 'Timber: 30×40 strip, kiln-dried spruce or pine (8–12 % moisture), planed four sides, straight grain with few knots. Paulownia also works but holds screws poorly.'),
     T('木料店只需按长度锯切：不开槽、不裁口、不打孔。端面锯直（90°）。', 'The timber shop only cuts to length: no grooves, no rebates, no holes. Square (90°) end cuts.'),
     T('公差：长度 ±1，截面 ±0.5。', 'Tolerances: length ±1, section ±0.5.'),
-    T('透明板用 2–4 mm 透明阳光板（中空 PC），盖在木框外表面，用 4×25 盘头自攻螺丝 + M6 加大垫圈固定，不用胶粘（见第 4 页节点）；下面垫泡棉条可选。木框接缝用白乳胶 + 4×60 沉头自攻螺丝。', 'Panels are 2–4 mm clear twin-wall PC on the outside of the frame, held by 4×25 pan-head screws with M6 large washers, not glue (detail on sheet 4); foam tape underneath is optional. Frame joints use PVA glue and 4×60 countersunk screws.'),
+    T('透明板用 2–4 mm 透明阳光板（中空 PC），盖在木框外表面，用 4×12 盘头自攻螺丝 + M6 加大垫圈固定（只吃进木头约 9 mm，不会和框架螺丝打架），不用胶粘（见第 4 页节点）；下面垫泡棉条可选。木框接缝用白乳胶 + 4×60 沉头自攻螺丝。', 'Panels are 2–4 mm clear twin-wall PC on the outside of the frame, held by 4×12 pan-head screws with M6 large washers (they bite only about 9 mm, clear of the frame screws), not glue (detail on sheet 4); foam tape underneath is optional. Frame joints use PVA glue and 4×60 countersunk screws.'),
     T('所有木螺丝先打 Ø3 引孔，靠近料端的尤其要打；木-木接缝上白乳胶。', 'Pre-drill Ø3 pilot holes for every wood screw, especially near strip ends; glue every wood-to-wood joint.'),
     T('每根料用铅笔写上编号（A–E）。', 'Pencil the part letter (A–E) on every piece.')
   ];
@@ -751,7 +751,7 @@ function pSheet4() {
   [260, 420].forEach(h => { b += R(X(646), Y(h + 9), 3 * s + 0.6, 18 * s, 'steel'); });
   [90, 341.5, 593].forEach(h => { b += R(X(-3), Y(h + 25), 3 * s, 50 * s, 'steel'); });
   b += tag(X(20), Y(400), 'D') + tag(X(626), Y(560), 'D') + tag(X(323), Y(20), 'E') + tag(X(323), Y(663), 'E');
-  b += leader(X(646) + 0.5, Y(420), X(646) + 10, Y(470), T('搭扣（右侧面）', 'Latches (right edge)'));
+  b += leader(X(646) + 0.5, Y(420), X(646) + 10, Y(470), T('搭扣', 'Latches'));
   b += leader(X(-1.5), Y(593), X(0) - 4, Y(640), T('合页', 'Hinges'), 'end');
   b += Tx(X(323), Y(340), T('门板 646×683 盖满整个门框正面', 'Door panel 646×683 covers the whole front'), { size: 2.3, a: 'middle', cls: 'mut' });
   b += dimH(X(0), X(646), Y(683) - 6, '646', Y(683) - 0.5, Y(683) - 0.5);
@@ -772,9 +772,9 @@ function pSheet4() {
   b += R(...P(12, -7), 6 * d, 4 * d, 'of');
   b += R(...P(6, -8.6), 18 * d, 1.6 * d, 'washer');
   b += R(...P(11, -11.2), 8 * d, 2.6 * d, 'steel');
-  b += R(...P(13, -8.6), 4 * d, 25 * d, 'steel');
+  b += R(...P(13, -8.6), 4 * d, 17 * d, 'steel');
   b += Ln(...P(55, -8), ...P(55, -2), 't');
-  b += leader(...P(18, -10), P(18, -10)[0] + 28, P(18, -10)[1] - 8, T('4×25 盘头自攻螺丝 + M6 加大垫圈 6.4×18', '4×25 pan-head screw + M6 large washer 6.4×18'));
+  b += leader(...P(18, -10), P(18, -10)[0] + 28, P(18, -10)[1] - 8, T('盘头自攻螺丝 + M6 加大垫圈 6.4×18', 'Pan-head screw + M6 large washer 6.4×18'));
   b += leader(...P(40, -5), P(40, -5)[0] + 14, P(40, -5)[1] + 4, T('阳光板（中空，图示 4 mm），Ø6 孔', 'Twin-wall sheet (4 mm shown), Ø6 hole'));
   b += leader(...P(19, -1.5), P(19, -1.5)[0] + 37, P(19, -1.5)[1] + 15, T('泡棉条 3×10（可选）', 'Foam tape 3×10 (optional)'));
   b += leader(...P(30, 15), P(30, 15)[0] + 26, P(30, 15)[1] + 10, T('木框（任一根木方）', 'Frame (any strip)'));
@@ -782,18 +782,20 @@ function pSheet4() {
   b += dimH(P(6, 0)[0], P(24, 0)[0], P(0, -11.2)[1] - 5, '18', P(0, -8.6)[1], P(0, -8.6)[1]);
   b += dimV(P(0, -7)[1], P(0, -3)[1], P(0, 0)[0] - 4, '4', P(0, 0)[0] - 0.5, P(0, 0)[0] - 0.5, { ty: P(0, -5)[1] });
   b += dimV(P(0, -3)[1], P(0, 0)[1], P(0, 0)[0] - 9, '3', P(0, 0)[0] - 0.5, P(0, 0)[0] - 0.5, { ty: P(0, -1.5)[1] });
-  b += para(150, 114, T('Ø6 孔比螺丝大 2 mm，给板材热胀留余量。垫圈要大，拧到垫圈刚贴紧就停，再回拧 1/4 圈，不要压扁中空板；从每条边中间往两端拧。螺丝穿过板和泡棉后吃进木头约 16 mm。', 'The Ø6 hole is 2 mm larger than the screw so the panel can expand. Use the large washer and stop as soon as it seats, then back off a quarter turn so the hollow sheet is not crushed; work from the middle of each edge outward. The screw bites about 16 mm into the wood.'), 134, 2.2, 1.4).svg;
+  b += para(150, 114, T('Ø6 孔比螺丝大 2 mm，给板材热胀留余量。垫圈要大，拧到垫圈刚贴紧就停，再回拧 1/4 圈，不要压扁中空板；从每条边中间往两端拧。螺丝长度：2–3 mm 板 4×12，4 mm 板 4×14，垫泡棉再加 3 mm（图示 4 mm 板 + 泡棉）；只吃进木头约 9 mm，留在木方外层，不会和框架螺丝打架。', 'The Ø6 hole is 2 mm larger than the screw so the panel can expand. Use the large washer and stop as soon as it seats, then back off a quarter turn so the hollow sheet is not crushed; work from the middle of each edge outward. Screw length: 4×12 for 2–3 mm sheet, 4×14 for 4 mm, plus 3 mm with foam (4 mm sheet and foam shown). It bites only about 9 mm into the wood, staying in the outer layer of the strip, so it never meets a frame screw.'), 134, 2.2, 1.4).svg;
 
   // detail 2: frame corner (plan of the bottom frame, front-left)
-  b += Tx(150, 126, T('节点 2：框角（底框左前角俯视，1:2）', 'Detail 2: frame corner (bottom frame, front-left, plan 1:2)'), { size: 3.2, w: 700 });
-  const cx = 170, cy = 172, c = 0.5;
+  b += Tx(150, 130, T('节点 2：框角（底框左前角俯视，1:2）', 'Detail 2: frame corner (bottom frame, front-left, plan 1:2)'), { size: 3.2, w: 700 });
+  const cx = 170, cy = 175, c = 0.5;
   const Q = (xx, dd) => [cx + xx * c, cy - dd * c];
   b += R(...Q(0, 30), 90 * c, 30 * c, 'wdp');
-  b += R(...Q(0, 90), 30 * c, 60 * c, 'wdp');
+  b += R(...Q(0, 82), 30 * c, 52 * c, 'wdp');
   b += R(...Q(0, 40), 30 * c, 40 * c, 'hid');
-  [10, 20].forEach(xx => { b += Ln(...Q(xx, -4), ...Q(xx, 50), 'hid'); b += Poly([Q(xx - 1.4, -7), Q(xx + 1.4, -7), Q(xx, -2)], 'dot'); });
-  b += Tx(...Q(45, 15), 'B', { size: 2.6, w: 700, a: 'middle' }) + Tx(...Q(15, 70), 'C', { size: 2.6, w: 700, a: 'middle' });
-  b += para(cx + 52, cy - 40, T('前后梁 B 通长；侧梁 C 顶在 B 内侧，从 B 正面打 2 颗 4×60 进 C 端面，接缝上白乳胶。虚线 = 立柱 A 位置：从下方打 2 颗 4×60 进立柱端面（可选：内侧加 L 角码），顶框同理', 'Rail B runs through; side rail C butts against its inside face, glued and fixed with two 4×60 screws through B into the end of C. Dashed = post A: two 4×60 screws from below into its end (optional L bracket inside). The top frame is the same.'), 64, 2.2, 1.45).svg;
+  b += Ln(...Q(15, -4), ...Q(15, 60), 'hid'); b += Poly([Q(13.6, -7), Q(16.4, -7), Q(15, -2)], 'dot');
+  [[8, 22], [22, 8]].forEach(([xx, dd]) => { b += Circ(...Q(xx, dd), 1.2, 'dot'); });
+  b += dimH(Q(0, 0)[0], Q(15, 0)[0], Q(0, -12)[1], '15', Q(0, 0)[1], Q(15, -4)[1]);
+  b += Tx(...Q(45, 15), 'B', { size: 2.6, w: 700, a: 'middle' }) + Tx(...Q(15, 66), 'C', { size: 2.6, w: 700, a: 'middle' });
+  b += para(cx + 52, cy - 40, T('前后梁 B 通长；侧梁 C 顶在 B 内侧，从 B 正面打 2 颗 4×60 进 C 端面（C 中线上，离框外表面 22、32），接缝上白乳胶。虚线 = 立柱 A 位置：从下方打 2 颗 4×60 进立柱端面，斜对角（离侧面 8 / 离前后面 22，和离侧面 22 / 离前后面 8）（可选：内侧加 L 角码），顶框同理', 'Rail B runs through; side rail C butts against its inside face, glued and fixed with two 4×60 screws through B into the end of C (on the centre line of C, 22 and 32 from the outer face of the frame). Dashed = post A: two 4×60 screws from below into its end, diagonally apart (8 from the side / 22 from the front or back face, and 22 / 8) (optional L bracket inside). The top frame is the same.'), 64, 2.2, 1.45).svg;
   return sheet(4, T('门框与安装节点', 'Door frame and fixing details'), '1:6 / 2:1 / 1:2', b);
 }
 
@@ -829,7 +831,7 @@ function pSheet5() {
   ], { rh: 6.2 });
   b += t2.svg;
   const notes = [
-    T('每块板四边各 5 孔（四角共用，共 16 孔），孔径 Ø6，孔中心距边 15。商家只切板，孔自己钻：板垫废木板压紧、低速、带膜钻；装配时再透过 Ø6 孔给木头钻 Ø3 引孔，约 18 mm 深。', 'Each panel: 5 holes per edge (corners shared, 16 in all), Ø6, centres 15 from the edge. The supplier only cuts the sheets; you drill: sheet on scrap wood, clamped, low speed, film on; at assembly drill Ø3 pilot holes about 18 mm deep into the wood through the Ø6 holes.'),
+    T('每块板四边各 5 孔（四角共用，共 16 孔），孔径 Ø6，孔中心距边 15。商家只切板，孔自己钻：板垫废木板压紧、低速、带膜钻；装配时再透过 Ø6 孔给木头钻 Ø3 引孔，约 10 mm 深。', 'Each panel: 5 holes per edge (corners shared, 16 in all), Ø6, centres 15 from the edge. The supplier only cuts the sheets; you drill: sheet on scrap wood, clamped, low speed, film on; at assembly drill Ø3 pilot holes about 10 mm deep into the wood through the Ø6 holes.'),
     T('材料：2–4 mm 透明阳光板（中空 PC 双层，推荐 3–4 mm），透明色。孔道（空心方向）如图箭头：四块都是竖向，顶板沿前后。尺寸公差 ±1，保留保护膜，边缘不用抛光。', 'Material: 2–4 mm clear twin-wall PC (3–4 mm best), clear colour. Channel direction as the arrows show: vertical on all four, front to back on the top. Size tolerance ±1, film left on, edges need no polishing.'),
     T('可选封边：阳光板孔道敞开的两个边（侧板、后板、门板的上下边，顶板的前后边）装之前用铝箔胶带封住，共约 6.7 m。', 'Optional edge sealing: tape the two open edges of every sheet (top and bottom of the side, back and door panels, front and back of the top panel) with aluminium foil tape before fitting, about 6.7 m in all.'),
     T('侧板盖住立柱侧面，后板盖住侧板后沿，顶板盖住侧板和后板上沿。过线孔位置可按 A1 电源口现场微调；拉手孔拿到拉手后再开。', 'Side panels cover the post sides, the back panel covers the side panels\' rear edges, the top covers both. Grommet positions can be adjusted to the A1 power socket; drill the handle holes once you have the handle.')
