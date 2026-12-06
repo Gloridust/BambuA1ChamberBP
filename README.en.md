@@ -5,6 +5,7 @@
 A frame of 30×40 spruce or pine strips with a flat wooden base, 3 mm or 4 mm clear twin-wall polycarbonate panels on the other five sides and a hinged front door, built for the Bambu Lab A1 (not the mini).
 
 - **Interactive 3D model:** [`docs/index.html`](docs/index.html). Live at <https://gloridust.github.io/BambuA1ChamberBP/> (GitHub Pages), or open the local file in a browser. You can open the door, explode the model, step through the assembly and tap any part for its spec. Changing a frame size recalculates the BOM and the clearance checks. The page has a 中文 / EN switch.
+- **3D assembly animation:** [`docs/assembly.html`](docs/assembly.html), live at <https://gloridust.github.io/BambuA1ChamberBP/assembly.html>. Walks through the manual's nine steps shot by shot: where to mark and drill (red rings = Ø3 pilot holes in the wood, blue = Ø6 panel holes, purple = Ø50 cable holes), where the PVA glue goes (yellow) and where no glue may go, with dimensions and drilling / screwing animations. Pause, scrub the timeline, or let it stop after each step; Chinese and English.
 - **Shopping list:** [`bom.en.csv`](bom.en.csv) (English) or [`bom.csv`](bom.csv) (Chinese). Both open in Excel or Numbers.
 - **Assembly manual (PDF, 13 pages, illustrated):** [English](docs/drawings/A1-enclosure-manual-en.pdf) / [中文](docs/drawings/A1-enclosure-manual-zh.pdf). Parts check, tools, nine illustrated steps (drill panels → frame → panels → door → hinges and latches → fit the A1), use and care.
 - **Timber drawings (PDF, 5 sheets, ready for the timber shop):** [English](docs/drawings/A1-enclosure-drawings-en.pdf) / [中文](docs/drawings/A1-enclosure-drawings-zh.pdf). Plain-strip version: the shop only cuts to length, no grooves. Cut list, assembly views, door frame and fixing details, panel holes.
@@ -310,6 +311,7 @@ Drill and fit one panel at a time: side and back panels first, then the top and 
 | File | Contents |
 |---|---|
 | `docs/index.html` | Interactive three.js model, Chinese and English (parametric: frame width, depth, post height) |
+| `docs/assembly.html` | three.js 3D assembly animation: nine steps shot by shot, showing hole positions, glue and screw order, Chinese and English |
 | `bom.en.csv` / `bom.csv` | Final BOM in English / Chinese (default size 640×700×600) |
 | `docs/drawings/A1-enclosure-drawings-*.pdf` | Timber drawings (plain-strip version, default), English / Chinese |
 | `docs/drawings/A1-enclosure-drawings-rebate-*.pdf` | Rebate-and-bead drawings (optional) |

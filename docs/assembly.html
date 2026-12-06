@@ -1,0 +1,1631 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A1 木框封箱 · 3D 安装动画</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: full-bleed 3D stage with caption + player bar; step panel on the right (stacked below on phones) */
+:root{
+  --bg:#E4E9E6; --surface:#F3F6F4; --surface-2:#E9EEEB; --fg:#17201B; --muted:#56655E; --line:#C6CFCA;
+  --accent:#2B6A54; --accent-ink:#FFFFFF;
+  --k-glue:#D9A400; --k-drill:#D63D43; --k-hole:#2F7FDB; --k-big:#8A57D6; --k-screw:#5B6770; --k-warn:#C46A00; --k-sil:#7E98A4; --k-no:#C8323A;
+  --scene:#DAE1DD; --floor:#CBD3CE;
+  --f-display:"Barlow Condensed","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111613; --surface:#171E1A; --surface-2:#1E2722; --fg:#E1E9E4; --muted:#93A39A; --line:#2B3630;
+    --accent:#72C4A4; --accent-ink:#0D1411;
+    --k-glue:#F2C230; --k-drill:#F0676C; --k-hole:#6AAAF2; --k-big:#B48CF0; --k-screw:#A4B0B8; --k-warn:#F0A040; --k-sil:#A9C2CC; --k-no:#F0676C;
+    --scene:#0F1512; --floor:#18201C; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100%}
+.stage{position:relative;overflow:hidden;background:var(--scene);min-height:0}
+#gl{display:block;width:100%;height:100%;touch-action:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+
+.ttl{position:absolute;top:14px;left:max(16px,env(safe-area-inset-left,0px));pointer-events:none;max-width:55%}
+.ttl h1{margin:0;font:700 26px/1.05 var(--f-display);letter-spacing:.01em}
+.ttl p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.topbtns{position:absolute;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.topbtns a,.topbtns button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 10px;font-size:13px;cursor:pointer;text-decoration:none;color:var(--fg)}
+.topbtns button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12.5px}
+.legend div{display:flex;align-items:center;gap:7px}
+.sw{width:14px;height:10px;border-radius:2px;flex:0 0 auto}
+.sw.glue{background:var(--k-glue)} .sw.drill{background:transparent;border:2.5px solid var(--k-drill);border-radius:50%;width:12px;height:12px}
+.sw.hole{background:transparent;border:2.5px solid var(--k-hole);border-radius:50%;width:12px;height:12px}
+.sw.big{background:transparent;border:2.5px dashed var(--k-big);border-radius:50%;width:12px;height:12px}
+.sw.sil{background:var(--k-sil);opacity:.7} .sw.no{background:none;color:var(--k-no);font-weight:700;width:auto;height:auto;line-height:1}
+.sw.screw{background:var(--k-screw);border-radius:50%;width:10px;height:10px}
+
+/* 3D labels */
+.lb{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.lb-dot{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--kc);box-shadow:0 0 0 2px var(--surface)}
+.lb-ln{position:absolute;left:0;top:0;height:1.5px;background:var(--kc);transform-origin:0 50%}
+.lb-box{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:250px;padding:4px 8px 4px 9px;border-radius:5px;background:var(--surface);
+  border:1px solid var(--line);border-left:4px solid var(--kc);font:500 12.5px/1.4 var(--f-body);color:var(--fg);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.lb.k-glue{--kc:var(--k-glue)} .lb.k-drill{--kc:var(--k-drill)} .lb.k-hole{--kc:var(--k-hole)} .lb.k-big{--kc:var(--k-big)}
+.lb.k-screw{--kc:var(--k-screw)} .lb.k-warn{--kc:var(--k-warn)} .lb.k-sil{--kc:var(--k-sil)} .lb.k-info{--kc:var(--accent)} .lb.k-no{--kc:var(--k-no)}
+.lb.k-glue .lb-box{background:color-mix(in srgb,var(--k-glue) 18%,var(--surface))}
+.lb.k-no .lb-box{color:var(--k-no);font-weight:700}
+.lb.k-no .lb-box::before{content:"✕ "}
+.lb.k-warn .lb-box::before{content:"! ";font-weight:700;color:var(--k-warn)}
+.lb.k-opt{--kc:var(--muted)} .lb.k-opt .lb-box{border-style:dashed;border-left-style:solid}
+.dl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:500 11.5px/1 var(--f-mono);padding:3px 6px;border-radius:3px;background:var(--surface);color:var(--accent);
+  border:1px solid var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dl.diag{color:var(--k-warn);border-color:var(--k-warn)}
+
+/* caption + player */
+.caption{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);width:min(860px,calc(100% - 24px));background:color-mix(in srgb,var(--surface) 94%,transparent);
+  border:1px solid var(--line);border-radius:10px;padding:10px 14px;box-shadow:0 4px 18px rgba(0,0,0,.10);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start}
+.cap-n{font:700 22px/1 var(--f-display);color:var(--accent);padding-top:2px;font-variant-numeric:tabular-nums}
+.cap-t{margin:0;font-size:15.5px;line-height:1.55;text-wrap:pretty}
+.cap-s{grid-column:2;font-size:12px;color:var(--muted)}
+.player{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb,var(--surface) 92%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(6px)}
+.pbtn{flex:0 0 auto;width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;display:grid;place-items:center;padding:0}
+.pbtn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);width:46px}
+.pbtn svg{width:18px;height:18px;fill:currentColor}
+.track{flex:1;min-width:0;display:flex;gap:3px;height:38px;align-items:center;cursor:pointer;position:relative;touch-action:none}
+.tseg{position:relative;height:12px;border-radius:3px;background:var(--line);overflow:hidden;min-width:6px}
+.tseg i{position:absolute;inset:0 auto 0 0;background:var(--accent);width:0}
+.tseg.cur{height:16px}
+.tseg span{position:absolute;inset:0;display:grid;place-items:center;font:600 10px/1 var(--f-mono);color:var(--fg);mix-blend-mode:normal;pointer-events:none}
+.tseg.done span,.tseg.cur span{color:var(--accent-ink)}
+.ptime{flex:0 0 auto;font:500 12px var(--f-mono);color:var(--muted);min-width:82px;text-align:center;font-variant-numeric:tabular-nums}
+.psel{flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:6px 4px;font-size:12px}
+.camBtn{position:absolute;right:12px;bottom:84px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}
+
+/* side panel */
+.panel{border-left:1px solid var(--line);background:var(--surface);overflow:auto;min-height:0;display:grid;align-content:start;gap:16px;padding:16px 18px 28px}
+.stepnav{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.stepnav button{border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:5px 0;font:600 14px/1 var(--f-display);cursor:pointer}
+.stepnav button[aria-current="step"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sh{display:grid;gap:4px}
+.sh .kick{font:600 12px/1 var(--f-body);letter-spacing:.08em;color:var(--muted)}
+.sh h2{margin:0;font:700 26px/1.1 var(--f-display)}
+.sh p{margin:0;color:var(--muted)}
+.blk{display:grid;gap:8px}
+.blk h3{margin:0;font:600 12.5px/1.2 var(--f-body);letter-spacing:.08em;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:2px 10px;font-size:12.5px}
+.chips span.g{border-color:var(--k-glue);background:color-mix(in srgb,var(--k-glue) 16%,var(--surface))}
+ol.ops{margin:0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:op}
+ol.ops li{counter-increment:op}
+ol.ops button{display:grid;grid-template-columns:30px 1fr;gap:6px;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:7px 8px;cursor:pointer;font-size:13.5px;line-height:1.5;color:var(--muted)}
+ol.ops button::before{content:attr(data-n);font:600 12px/1.5 var(--f-mono);color:var(--muted)}
+ol.ops button:hover{background:var(--surface-2)}
+ol.ops button[aria-current="true"]{background:var(--surface-2);border-color:var(--accent);color:var(--fg)}
+ol.ops button[aria-current="true"]::before{color:var(--accent)}
+ul.notes{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px}
+ul.notes li::marker{color:var(--k-warn)}
+.foot{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
+.opt{display:flex;align-items:center;gap:8px;font-size:13px}
+.opt input{accent-color:var(--accent)}
+
+@media (max-width:899px){
+  html,body{height:auto}
+  .app{display:block;height:auto}
+  .stage{height:78svh;min-height:520px}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+  .ttl h1{font-size:21px} .ttl p{display:none}
+  .lb-box{font-size:11px;max-width:170px;padding:3px 6px 3px 7px}
+  .dl{font-size:10.5px}
+  .caption{bottom:68px;padding:8px 10px}
+  .cap-t{font-size:13.5px;line-height:1.5}
+  .ptime,.psel.spd{display:none}
+  .player{gap:6px;padding:8px}
+  .pbtn{width:34px;height:34px}
+  .camBtn{bottom:auto;top:84px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stage" id="stage" aria-label="3D">
+    <canvas id="gl"></canvas>
+    <div class="labels" id="labels"></div>
+    <div class="ttl"><h1 data-i18n="h1"></h1><p data-i18n="sub"></p></div>
+    <div class="topbtns">
+      <a href="index.html" data-i18n="model"></a>
+      <button type="button" id="langBtn">EN</button>
+    </div>
+    <button type="button" class="camBtn" id="camBtn" hidden data-i18n="cam"></button>
+    <div class="caption" aria-live="polite"><span class="cap-n" id="capN"></span><p class="cap-t" id="capT"></p><span class="cap-s" id="capS"></span></div>
+    <div class="player">
+      <button type="button" class="pbtn" id="bPrev" data-i18n-aria="prev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button type="button" class="pbtn main" id="bPlay" data-i18n-aria="play"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4v16l13-8z"/></svg></button>
+      <button type="button" class="pbtn" id="bNext" data-i18n-aria="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <div class="track" id="track" role="slider" tabindex="0" aria-valuemin="0"></div>
+      <span class="ptime" id="ptime">0:00</span>
+      <select class="psel spd" id="speed" data-i18n-aria="speed">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option>
+      </select>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <nav class="stepnav" id="stepnav" data-i18n-aria="steps"></nav>
+    <div class="sh"><span class="kick" id="pKick"></span><h2 id="pTitle"></h2><p id="pSub"></p></div>
+    <div class="blk"><h3 data-i18n="legend"></h3>
+      <div class="legend" id="legend">
+        <div><i class="sw glue"></i><span data-i18n="lg_glue"></span></div>
+        <div><i class="sw drill"></i><span data-i18n="lg_drill"></span></div>
+        <div><i class="sw hole"></i><span data-i18n="lg_hole"></span></div>
+        <div><i class="sw big"></i><span data-i18n="lg_big"></span></div>
+        <div><i class="sw screw"></i><span data-i18n="lg_screw"></span></div>
+        <div><i class="sw sil"></i><span data-i18n="lg_sil"></span></div>
+        <div><i class="sw no">✕</i><span data-i18n="lg_no"></span></div>
+      </div>
+    </div>
+    <div class="blk"><h3 data-i18n="parts"></h3><div class="chips" id="pParts"></div></div>
+    <div class="blk"><h3 data-i18n="ops"></h3><ol class="ops" id="pOps"></ol></div>
+    <div class="blk"><h3 data-i18n="notes"></h3><ul class="notes" id="pNotes"></ul></div>
+    <div class="blk">
+      <label class="opt"><input type="checkbox" id="autoPause" checked><span data-i18n="autopause"></span></label>
+      <label class="opt"><input type="checkbox" id="showLabels" checked><span data-i18n="showlabels"></span></label>
+    </div>
+    <div class="foot">
+      <span data-i18n="keys"></span>
+      <span data-i18n-html="links"></span>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= i18n ================= */
+const C = (zh, en) => ({ zh, en });
+const UI = {
+  zh: {
+    title: 'A1 木框封箱 · 3D 安装动画', h1: '3D 安装动画', sub: '拓竹 A1 木框封箱 · 纯木方 + 阳光板 · 螺丝直固版',
+    legend: '图例', model: '交互模型', cam: '恢复自动镜头', prev: '上一步', next: '下一步', play: '播放 / 暂停', speed: '速度', steps: '步骤',
+    lg_glue: '白乳胶（只用在木接木）', lg_drill: '木头引孔 Ø3 / Ø2.5', lg_hole: '阳光板孔 Ø6', lg_big: 'Ø50 过线孔', lg_screw: '螺丝', lg_sil: '中性硅酮胶（可选）', lg_no: '这里不涂胶',
+    parts: '本步用料与工具', ops: '分镜（点击跳转）', notes: '注意', step: '第 {n} 步 / 共 9 步',
+    autopause: '每一步播完自动暂停（方便边看边做）', showlabels: '显示 3D 标注',
+    keys: '空格 播放/暂停 · ←/→ 上/下一个分镜 · PgUp/PgDn 上/下一步 · 拖动画面可旋转，滚轮缩放',
+    links: '对照：<a href="index.html">交互 3D 模型 / BOM</a> · <a href="drawings/A1-enclosure-manual-zh.pdf" target="_blank" rel="noopener">PDF 组装说明书</a> · <a href="drawings/A1-enclosure-drawings-zh.pdf" target="_blank" rel="noopener">加工图纸</a>'
+  },
+  en: {
+    title: 'A1 Wooden Enclosure · 3D assembly animation', h1: '3D assembly animation', sub: 'Bambu Lab A1 enclosure · plain strips + twin-wall panels · screwed version',
+    legend: 'Legend', model: '3D model', cam: 'Resume auto camera', prev: 'Previous step', next: 'Next step', play: 'Play / pause', speed: 'Speed', steps: 'Steps',
+    lg_glue: 'PVA glue (wood to wood only)', lg_drill: 'Pilot hole in wood Ø3 / Ø2.5', lg_hole: 'Panel hole Ø6', lg_big: 'Ø50 cable hole', lg_screw: 'Screw', lg_sil: 'Neutral silicone (optional)', lg_no: 'No glue here',
+    parts: 'Parts and tools', ops: 'Shots (click to jump)', notes: 'Watch out', step: 'Step {n} of 9',
+    autopause: 'Pause at the end of each step (so you can build along)', showlabels: 'Show 3D labels',
+    keys: 'Space play/pause · ←/→ previous/next shot · PgUp/PgDn previous/next step · drag to orbit, scroll to zoom',
+    links: 'See also: <a href="index.html">interactive 3D model / BOM</a> · <a href="drawings/A1-enclosure-manual-en.pdf" target="_blank" rel="noopener">PDF assembly manual</a> · <a href="drawings/A1-enclosure-drawings-en.pdf" target="_blank" rel="noopener">timber drawings</a>'
+  }
+};
+let lang = 'zh';
+try { const s = localStorage.getItem('a1-lang'); lang = s || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'); } catch (e) { lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en'; }
+if (!UI[lang]) lang = 'zh';
+const tr = k => UI[lang][k];
+const tx = o => (o == null ? '' : typeof o === 'string' ? o : o[lang]);
+
+const STEPS = [
+  { t: C('阳光板钻孔', 'Drill the panels'), sub: C('商家只切板，孔自己钻。先把 5 块板全部钻好，后面直接装。', 'The supplier only cuts the sheets; you drill them. Do all five first.'),
+    parts: [C('P1 侧板 700×680 ×2', 'P1 side panel 700×680 ×2'), C('P2 后板 646×680', 'P2 back panel 646×680'), C('P3 顶板 646×703', 'P3 top panel 646×703'), C('P4 门板 646×683', 'P4 door panel 646×683'),
+      C('Ø6 钻头 · Ø50 开孔器', 'Ø6 bit · Ø50 hole cutter'), C('F 夹 ×2 · 废木板', '2 F-clamps · scrap board'), C('O8 铝箔胶带（可选）', 'O8 foil tape (optional)')],
+    notes: [C('孔道方向：侧板、后板、门板竖向，顶板前后向。', 'Channels: vertical on the side, back and door panels; front to back on the top.'),
+      C('孔位差 1–2 mm 没关系：装板时会透过孔给木头钻引孔对位。', 'Being 1–2 mm out is fine: you drill the wood through the holes when fitting.'),
+      C('不要让板材店钻孔，只让他们切板。', 'Do not have the supplier drill; just have them cut.')] },
+  { t: C('拼底框', 'Bottom frame'), sub: C('B 通长放前后，C 夹在中间。先别装到底板上。', 'B runs front and back, C fits between. Do not fix it to the base yet.'),
+    parts: [C('B 640 ×2', 'B 640 ×2'), C('C 640 ×2', 'C 640 ×2'), C('H5 4×60 沉头 ×8', 'H5 4×60 countersunk ×8'), { g: 1, zh: 'G1 白乳胶', en: 'G1 PVA glue' }, C('Ø3 钻头 · 卷尺', 'Ø3 bit · tape measure')],
+    notes: [C('底框先不要装到底板上：下一步立柱的螺丝要从底框下面往上打。', 'Do not fix the frame to the base yet: the post screws go up through it next.'),
+      C('胶只涂在木头接木头的接缝上。', 'Glue only goes on wood-to-wood joints.')] },
+  { t: C('装立柱', 'Posts'), sub: C('4 根立柱站在底框四角，螺丝从下往上打。', 'Four posts on the corners, screwed from underneath.'),
+    parts: [C('A 立柱 600 ×4', 'A post 600 ×4'), C('H5 4×60 ×8', 'H5 4×60 ×8'), { g: 1, zh: 'G1 白乳胶', en: 'G1 PVA glue' }, C('垫木 ×2', '2 battens'), C('O6 L 角码（可选 4）', 'O6 L brackets (optional, 4)')],
+    notes: [C('只有下端固定时立柱会晃，装上顶框后就稳了。装顶框时请人扶，或用木条临时斜撑。', 'The posts wobble until the top frame is on. Have someone hold them, or tack on a temporary diagonal batten.'),
+      C('后面两根立柱从后面量 8 / 22。', 'Measure the back posts\' 8 / 22 from the back face.')] },
+  { t: C('顶框与底板', 'Top frame and base'), sub: C('顶框做法同底框；最后把整个框架倒过来，装到底板上。', 'Build the top frame like the bottom one, then turn the frame over and fix it to the base.'),
+    parts: [C('B ×2 · C ×2', 'B ×2 · C ×2'), C('H5 4×60 ×16', 'H5 4×60 ×16'), C('F 底板 650×705×15', 'F base 650×705×15'), C('H6 4×40 沉头 ×16', 'H6 4×40 countersunk ×16'),
+      { g: 1, zh: 'G1 白乳胶', en: 'G1 PVA glue' }, C('O13 橡胶脚垫（可选）', 'O13 rubber feet (optional)')],
+    notes: [C('底板和框架之间不涂胶，只用 4×40 螺丝。', 'No glue between the base and the frame: 4×40 screws only.'),
+      C('底板螺丝离角 ≥80 mm，避开立柱螺丝。', 'Base screws at least 80 mm from the corners, clear of the post screws.')] },
+  { t: C('侧板与后板', 'Side and back panels'), sub: C('板盖在木框外面，螺丝 + 大垫圈固定，不用胶。', 'Panels lie on the outside of the frame: screws and large washers, no glue.'),
+    parts: [C('P1 ×2 · P2 ×1', 'P1 ×2 · P2 ×1'), C('H3 4×12 盘头 ×47', 'H3 4×12 pan-head ×47'), C('H4 M6 加大垫圈 ×47', 'H4 M6 large washer ×47'), C('Ø3 钻头 + 胶带记号', 'Ø3 bit + tape depth mark'), C('纸胶带', 'Masking tape')],
+    notes: [C('阳光板绝对不要涂胶：热胀比木头大得多，胶死会翘、会裂。', 'Never glue the panels: they expand far more than wood and will warp or crack.'),
+      C('2 mm 板很软：拧到垫圈刚贴紧就停，回 1/4 圈；压出白印就是太紧。', '2 mm sheet is soft: stop when the washer seats, back off a quarter turn; a white mark means too tight.'),
+      C('4 mm 板用 4×14 螺丝；垫了泡棉条再加 3 mm。', 'Use 4×14 screws for 4 mm sheet; add 3 mm if you use foam tape.')] },
+  { t: C('顶板', 'Top panel'), sub: C('同样方法固定，顶板盖住侧板和后板的上沿。', 'Same method; the top covers the top edges of the side and back panels.'),
+    parts: [C('P3 ×1', 'P3 ×1'), C('H3 ×16 · H4 ×16', 'H3 ×16 · H4 ×16'), C('O9 中性硅酮胶（可选）', 'O9 neutral silicone (optional)')],
+    notes: [C('顶板不能压重物，AMS lite 放在箱外右侧桌面上。', 'Do not load the top panel; keep the AMS lite on the desk to the right.'),
+      C('只能用中性硅酮胶；酸性玻璃胶、502、万能胶都会伤 PC 板。', 'Neutral-cure silicone only; acid-cure silicone, super glue and contact cement all damage PC.')] },
+  { t: C('门框与门板', 'Door'), sub: C('竖梃通长，横档夹中间；先量方正，再装门板。', 'Stiles full height, rails between; square it before fitting the panel.'),
+    parts: [C('D 683 ×2 · E 566 ×2', 'D 683 ×2 · E 566 ×2'), C('H5 4×60 ×8', 'H5 4×60 ×8'), { g: 1, zh: 'G1 白乳胶', en: 'G1 PVA glue' }, C('P4 ×1', 'P4 ×1'), C('H3 ×16 · H4 ×16', 'H3 ×16 · H4 ×16')],
+    notes: [C('门板装上后门框就不会再变形，所以一定先量好方正。', 'Once the panel is on the door cannot rack, so square it first.')] },
+  { t: C('合页与搭扣', 'Hinges and latches'), sub: C('左边 3 个合页，右边 2 个搭扣，都装在侧面上。', 'Three hinges on the left, two latches on the right, all on the side faces.'),
+    parts: [C('H1 2 寸平合页 ×3', 'H1 2 in butt hinge ×3'), C('H2 搭扣 ×2', 'H2 toggle latch ×2'), C('Ø4 + Ø2.5 钻头', 'Ø4 + Ø2.5 bits'), C('垫木块 ×2', '2 packing blocks'), C('O7 门封泡棉条（可选）', 'O7 door seal foam (optional)')],
+    notes: [C('自带螺丝短于 16 mm 时，穿阳光板那一侧改用 4×16 沉头自攻螺丝。', 'If the supplied screws are shorter than 16 mm, use 4×16 countersunk wood screws on the sheet side.'),
+      C('门往左开，开到约 180°，左侧要留约 650 mm。', 'The door opens to the left, to about 180°; leave about 650 mm on that side.')] },
+  { t: C('放入 A1 与走线', 'Fit the A1 and cables'), sub: C('最后一步：放打印机、走线、检查。', 'Last step: printer, cables, final check.'),
+    parts: [C('O10 毛刷过线孔（可选 ×2）', 'O10 brush grommets (optional ×2)'), C('A1 · AMS lite', 'A1 · AMS lite')],
+    notes: [C('打 PLA 时箱内要低于 35 °C：开排风扇或留门缝。', 'For PLA keep the inside below 35 °C: run the fan or leave the door ajar.'),
+      C('A1 不太适合打 ABS / ASA。', 'The A1 is not well suited to ABS or ASA.')] }
+];
+
+/* ================= dimensions ================= */
+const W = 640, D = 700, P = 600, F = P + 80, FY = 25, yT = FY + F, xL = -W / 2, xR = W / 2, zF = D / 2, zB = -D / 2;
+const TS = 3;               // sheet thickness as drawn
+const HD = 683, WO = W + 6; // door height / width
+const CY = FY + F / 2;      // flip pivot height
+const PR_Z = -12.5;
+const DEG = Math.PI / 180;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const AX_Y = V(0, 1, 0), AX_Z = V(0, 0, 1);
+
+/* ================= three setup ================= */
+const stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 5, 40000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.1;
+controls.minDistance = 150; controls.maxDistance = 8000;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x80857f, 0.85));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(900, 1600, 1100); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(-1200, 500, -800); scene.add(fill);
+const under = new THREE.DirectionalLight(0xffffff, 0.25); under.position.set(200, -900, 400); scene.add(under);
+const floorMat = new THREE.MeshBasicMaterial({ color: 0xcccccc });
+const floor = new THREE.Mesh(new THREE.CircleGeometry(4200, 72), floorMat);
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.5; scene.add(floor);
+
+const M = {
+  wood: new THREE.MeshStandardMaterial({ color: 0xdcc096, roughness: 0.85 }),
+  woodHi: new THREE.MeshStandardMaterial({ color: 0xf3cf8c, emissive: 0x5a3200, roughness: 0.7 }),
+  base: new THREE.MeshStandardMaterial({ color: 0xcaa774, roughness: 0.85 }),
+  board: new THREE.MeshStandardMaterial({ color: 0xa88b66, roughness: 0.95 }),
+  batten: new THREE.MeshStandardMaterial({ color: 0x9c7a4d, roughness: 0.9 }),
+  woodEdge: new THREE.LineBasicMaterial({ color: 0x6d5130, transparent: true, opacity: 0.5 }),
+  sheet: new THREE.MeshStandardMaterial({ color: 0xbfe6f4, transparent: true, opacity: 0.2, roughness: 0.08, depthWrite: false, side: THREE.DoubleSide }),
+  sheetEdge: new THREE.LineBasicMaterial({ color: 0x4f9fc2, transparent: true, opacity: 0.9 }),
+  chan: new THREE.LineBasicMaterial({ color: 0x5f9fbe, transparent: true, opacity: 0.22 }),
+  film: new THREE.MeshStandardMaterial({ color: 0x8cc6ea, transparent: true, opacity: 0.28, roughness: 0.4, depthWrite: false, side: THREE.DoubleSide }),
+  steel: new THREE.MeshStandardMaterial({ color: 0xc2c9ce, metalness: 0.8, roughness: 0.3 }),
+  screw: new THREE.MeshStandardMaterial({ color: 0xb9c1c7, metalness: 0.35, roughness: 0.4 }),
+  slot: new THREE.MeshBasicMaterial({ color: 0x2c3236 }),
+  washer: new THREE.MeshStandardMaterial({ color: 0xe9e6da, metalness: 0.4, roughness: 0.45 }),
+  holeDark: new THREE.MeshBasicMaterial({ color: 0x173246, side: THREE.DoubleSide }),
+  holeWood: new THREE.MeshBasicMaterial({ color: 0x3b2810, side: THREE.DoubleSide }),
+  glue: new THREE.MeshStandardMaterial({ color: 0xffd21a, emissive: 0x6e5200, roughness: 0.3 }),
+  sil: new THREE.MeshStandardMaterial({ color: 0xd4e3ea, emissive: 0x24343b, transparent: true, opacity: 0.92, roughness: 0.2 }),
+  tape: new THREE.MeshStandardMaterial({ color: 0x8f989f, metalness: 0.6, roughness: 0.35 }),
+  foam: new THREE.MeshStandardMaterial({ color: 0x2a2d2f, roughness: 1 }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x232628, roughness: 0.9 }),
+  grommet: new THREE.MeshStandardMaterial({ color: 0x1d1f21, roughness: 0.8 }),
+  pDark: new THREE.MeshStandardMaterial({ color: 0x3a3e43, roughness: 0.6 }),
+  pLight: new THREE.MeshStandardMaterial({ color: 0xdde1e4, roughness: 0.5 }),
+  pBed: new THREE.MeshStandardMaterial({ color: 0x26292c, roughness: 0.5 }),
+  plate: new THREE.MeshStandardMaterial({ color: 0xb79c62, roughness: 0.55, metalness: 0.2 }),
+  screen: new THREE.MeshBasicMaterial({ color: 0x4a90b8 }),
+  hub: new THREE.MeshStandardMaterial({ color: 0x55595e, roughness: 0.6 }),
+  ptfe: new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.4 }),
+  cable: new THREE.MeshStandardMaterial({ color: 0x1b1d1f, roughness: 0.7 }),
+  drill: new THREE.MeshStandardMaterial({ color: 0x2b6a54, roughness: 0.5 }),
+  drillDark: new THREE.MeshStandardMaterial({ color: 0x24282b, roughness: 0.7 }),
+  flag: new THREE.MeshBasicMaterial({ color: 0x2f7fdb }),
+  bottle: new THREE.MeshStandardMaterial({ color: 0xf7f4ea, roughness: 0.5 }),
+  cap: new THREE.MeshStandardMaterial({ color: 0xef8a00, roughness: 0.5 }),
+  clamp: new THREE.MeshStandardMaterial({ color: 0x41464b, metalness: 0.5, roughness: 0.5 }),
+  clampH: new THREE.MeshStandardMaterial({ color: 0xd9822b, roughness: 0.6 }),
+  dim: new THREE.LineBasicMaterial({ color: 0x2b6a54, depthTest: false, transparent: true }),
+  diag: new THREE.LineBasicMaterial({ color: 0xd9822b, depthTest: false, transparent: true }),
+  pencil: new THREE.LineBasicMaterial({ color: 0x333333 })
+};
+const MK = {
+  red: new THREE.MeshBasicMaterial({ color: 0xe0393f, side: THREE.DoubleSide }),
+  blue: new THREE.MeshBasicMaterial({ color: 0x2f7fdb, side: THREE.DoubleSide }),
+  purple: new THREE.MeshBasicMaterial({ color: 0x8a57d6, side: THREE.DoubleSide }),
+  orange: new THREE.MeshBasicMaterial({ color: 0xe07a00, side: THREE.DoubleSide })
+};
+
+/* ================= helpers ================= */
+function mesh(geom, mat, edgeMat) {
+  const m = new THREE.Mesh(geom, mat);
+  if (edgeMat) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom), edgeMat));
+  return m;
+}
+function boxR(x0, x1, y0, y1, z0, z1, mat, edgeMat) {
+  const m = mesh(new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)), mat, edgeMat);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  return m;
+}
+function cyl(r, h, axis, mat, seg = 20) {
+  const g = new THREE.CylinderGeometry(r, r, h, seg);
+  if (axis === 'x') g.rotateZ(Math.PI / 2);
+  if (axis === 'z') g.rotateX(Math.PI / 2);
+  return new THREE.Mesh(g, mat);
+}
+function spaced(a, b, max) {
+  const n = Math.max(1, Math.ceil((b - a) / max));
+  return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
+}
+function perim(u0, u1, v0, v1, inset = 15, max = 175) {
+  const us = spaced(u0 + inset, u1 - inset, max), vs = spaced(v0 + inset, v1 - inset, max);
+  const out = [];
+  us.forEach(u => { out.push([u, v0 + inset]); out.push([u, v1 - inset]); });
+  vs.slice(1, -1).forEach(v => { out.push([u0 + inset, v]); out.push([u1 - inset, v]); });
+  return out;
+}
+const clamp01 = x => (x < 0 ? 0 : x > 1 ? 1 : x);
+const seg = (k, a, b) => clamp01((k - a) / (b - a));
+const ease = x => x * x * (3 - 2 * x);
+const lerp = (a, b, t) => a + (b - a) * t;
+// window of item i out of n spread across k = 0..1; span > 1 overlaps neighbours
+function stag(k, i, n, span = 1.4) {
+  if (n <= 1) return clamp01(k);
+  const w = span / (n + span - 1), s = i * (1 - w) / (n - 1);
+  return seg(k, s, s + w);
+}
+
+/* ================= actor system ================= */
+// every actor is reset to its home transform (and hidden, unless vis) before each evaluation;
+// shots then re-apply their effects in order, so scrubbing in either direction is exact.
+const ACT = [];
+const flip = new THREE.Group(); scene.add(flip);
+const inner = new THREE.Group(); flip.add(inner);
+function setFlip(theta, dy) { flip.position.set(0, CY + dy, 0); flip.rotation.set(0, 0, theta); inner.position.set(0, -CY, 0); }
+setFlip(0, 0);
+function A(obj, parent = inner, opt = {}) {
+  parent.add(obj);
+  obj.userData.home = { p: obj.position.clone(), q: obj.quaternion.clone(), s: obj.scale.clone() };
+  obj.userData.vis = !!opt.vis;
+  obj.visible = !!opt.vis;
+  ACT.push(obj);
+  return obj;
+}
+function resetActors() {
+  for (const o of ACT) {
+    const h = o.userData.home;
+    o.position.copy(h.p); o.quaternion.copy(h.q); o.scale.copy(h.s);
+    o.visible = o.userData.vis;
+    if (o.userData.mat0) o.material = o.userData.mat0;
+    if (o.userData.onReset) o.userData.onReset();
+  }
+}
+function part(x0, x1, y0, y1, z0, z1, mat = M.wood, parent = inner) {
+  const m = boxR(x0, x1, y0, y1, z0, z1, mat, M.woodEdge);
+  m.userData.mat0 = mat;
+  return A(m, parent);
+}
+// world (parent space) point -> part-local, for unrotated parts
+const lp = (pt, x, y, z) => V(x, y, z).sub(pt.userData.home.p);
+function off(o, x = 0, y = 0, z = 0) { o.visible = true; const h = o.userData.home.p; o.position.set(h.x + x, h.y + y, h.z + z); }
+function show(...os) { os.forEach(o => { if (o) o.visible = true; }); }
+function hide(...os) { os.forEach(o => { if (o) o.visible = false; }); }
+function hi(c, ...os) { if (!c.cur) return; os.forEach(o => { if (o.userData.mat0 === M.wood) o.material = M.woodHi; }); }
+
+/* ================= labels & dimensions ================= */
+const LBL = [], DIMS = [];
+const labelsEl = $('#labels');
+function lab(parent, local, text, kind = 'info', dx = 0, dy = -44) {
+  const el = document.createElement('div'); el.className = 'lb k-' + kind; el.hidden = true;
+  const len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+  el.innerHTML = `<i class="lb-ln" style="width:${len}px;transform:rotate(${ang}rad)"></i><i class="lb-dot"></i><span class="lb-box" style="left:${dx}px;top:${dy}px"></span>`;
+  labelsEl.appendChild(el);
+  const L = { el, box: el.querySelector('.lb-box'), parent, local: local.clone(), text, on: false };
+  L.box.textContent = tx(text);
+  LBL.push(L); return L;
+}
+function dimL(parent, a, b, text, tick, mat = M.dim) {
+  const t = tick || V(0, 0, 0);
+  const g = new THREE.BufferGeometry().setFromPoints([a, b, a.clone().add(t), a.clone().sub(t), b.clone().add(t), b.clone().sub(t)]);
+  const ls = new THREE.LineSegments(g, mat); ls.renderOrder = 20;
+  A(ls, parent);
+  const el = document.createElement('div'); el.className = 'dl' + (mat === M.diag ? ' diag' : ''); el.hidden = true; labelsEl.appendChild(el);
+  const d = { ls, el, parent, local: a.clone().add(b).multiplyScalar(0.5), text, on: false };
+  el.textContent = tx(text);
+  DIMS.push(d); return d;
+}
+// show labels / dims only while their shot is the current one
+function on(c, k, a, b, ...items) {
+  if (!c.cur || k < a || k > b) return;
+  items.flat().forEach(it => { if (!it) return; if (it.ls) { it.ls.visible = true; it.on = true; } else if (it.el) it.on = true; else it.visible = true; });
+}
+const lbl = (c, k, ...items) => on(c, k, 0, 1, ...items);
+
+/* ================= small hardware ================= */
+const GEO = {
+  cs: new THREE.CylinderGeometry(2, 4, 2.4, 14).translate(0, 0.9, 0),
+  csS: new THREE.CylinderGeometry(1.6, 3.4, 2, 12).translate(0, 0.7, 0),
+  pan: new THREE.CylinderGeometry(4, 4, 2.6, 16).translate(0, -2.9, 0),
+  washer: new THREE.CylinderGeometry(9, 9, 1.6, 28).translate(0, -0.8, 0),
+  slotCs: new THREE.BoxGeometry(6.4, 0.3, 1).translate(0, -0.4, 0),
+  slotS: new THREE.BoxGeometry(5, 0.3, 0.9).translate(0, -0.35, 0),
+  slotPan: new THREE.BoxGeometry(6, 0.3, 1).translate(0, -4.3, 0),
+  ring: new THREE.RingGeometry(5.5, 8.5, 28),
+  ringS: new THREE.RingGeometry(3.6, 5.6, 24),
+  dot: new THREE.CircleGeometry(1.6, 12),
+  hole3: new THREE.CircleGeometry(1.6, 12),
+  hole6: new THREE.CircleGeometry(3, 18)
+};
+const shankCache = {};
+function shankGeo(a, b, r) { const k = `${a}|${b}|${r}`; return shankCache[k] || (shankCache[k] = new THREE.CylinderGeometry(r, r * 0.6, b - a, 8).translate(0, (a + b) / 2, 0)); }
+const SCREW = {
+  cs60: { head: GEO.cs, slot: GEO.slotCs, sh: [2, 60, 2], len: 60 },
+  cs40: { head: GEO.cs, slot: GEO.slotCs, sh: [2, 40, 2], len: 40 },
+  pan: { head: GEO.pan, slot: GEO.slotPan, sh: [-1.6, 10.4, 2], len: 16, washer: true },
+  small: { head: GEO.csS, slot: GEO.slotS, sh: [1.6, 16, 1.7], len: 16 }
+};
+// screw: local +Y is the drive direction; origin on the surface it goes into
+function screwAt(parent, p, dir, type) {
+  const t = SCREW[type], g = new THREE.Group();
+  const head = new THREE.Mesh(t.head, M.screw), slot = new THREE.Mesh(t.slot, M.slot);
+  const sh = new THREE.Mesh(shankGeo(...t.sh), M.screw);
+  g.add(head, slot, sh);
+  g.position.copy(p); g.quaternion.setFromUnitVectors(AX_Y, dir.clone().normalize());
+  g.userData.dir = dir.clone().normalize(); g.userData.len = t.len; g.userData.shank = sh;
+  A(g, parent);
+  if (t.washer) {
+    const w = new THREE.Mesh(GEO.washer, M.washer); w.position.copy(p); w.quaternion.copy(g.quaternion);
+    g.userData.washer = A(w, parent);
+  }
+  return g;
+}
+const _q = new THREE.Quaternion();
+function drive(s, k) {
+  if (k <= 0) return;
+  s.visible = true;
+  if (s.userData.washer) s.userData.washer.visible = true;
+  const h = s.userData.home, kk = clamp01(k);
+  s.position.copy(h.p).addScaledVector(s.userData.dir, -s.userData.len * (1 - kk));
+  _q.setFromAxisAngle(AX_Y, kk * s.userData.len * 2.2);
+  s.quaternion.copy(h.q).multiply(_q);
+  s.userData.shank.visible = kk < 1;
+}
+const MARKERS = [];
+function marker(parent, p, n, color = 'red', small = false) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(small ? GEO.ringS : GEO.ring, MK[color]), new THREE.Mesh(GEO.dot, MK[color]));
+  g.position.copy(p).addScaledVector(n, 0.8); g.quaternion.setFromUnitVectors(AX_Z, n.clone().normalize());
+  g.renderOrder = 5;
+  A(g, parent); MARKERS.push(g);
+  return g;
+}
+function holeMark(parent, p, n, geo, mat) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.copy(p).addScaledVector(n, 0.35); m.quaternion.setFromUnitVectors(AX_Z, n.clone().normalize());
+  return A(m, parent);
+}
+// glue bead: a zigzag tube drawn progressively over a face
+function glue(parent, c, n, u, w, h) {
+  n = n.clone().normalize(); u = u.clone().normalize();
+  const v = n.clone().cross(u), pts = [], rows = 5, a = w / 2 - 4;
+  for (let i = 0; i <= rows; i++) {
+    const vv = -h / 2 + 4 + (h - 8) * i / rows, s = i % 2 ? -1 : 1;
+    pts.push(c.clone().addScaledVector(u, -s * a).addScaledVector(v, vv).addScaledVector(n, 1.3));
+    pts.push(c.clone().addScaledVector(u, s * a).addScaledVector(v, vv).addScaledVector(n, 1.3));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  const geo = new THREE.TubeGeometry(curve, 140, 1.7, 6, false);
+  const m = new THREE.Mesh(geo, M.glue);
+  m.userData.curve = curve; m.userData.n = n; m.userData.u = u; m.userData.segs = 140;
+  m.userData.onReset = () => geo.setDrawRange(0, Infinity);
+  return A(m, parent);
+}
+function spread(gl, k) {
+  if (k <= 0) return;
+  gl.visible = true;
+  gl.geometry.setDrawRange(0, Math.ceil(gl.userData.segs * clamp01(k)) * 36);
+}
+// progressive tube along a path (cables, silicone)
+function tubePath(parent, pts, r, mat, segs = 120, kind = 'catmullrom') {
+  const curve = pts.length === 2 ? new THREE.LineCurve3(pts[0], pts[1]) : new THREE.CatmullRomCurve3(pts, false, kind, 0.4);
+  const geo = new THREE.TubeGeometry(curve, segs, r, 8, false);
+  const m = new THREE.Mesh(geo, mat);
+  m.userData.segs = segs; m.userData.onReset = () => geo.setDrawRange(0, Infinity);
+  return A(m, parent);
+}
+function grow(m, k) { if (k <= 0) return; m.visible = true; m.geometry.setDrawRange(0, Math.ceil(m.userData.segs * clamp01(k)) * 48); }
+
+/* ================= tools (drill, hole saw, glue bottle) ================= */
+const drill = new THREE.Group(); scene.add(drill); drill.visible = false;
+{
+  const bit = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 78, 10).translate(0, 39, 0), M.steel);
+  const flag = new THREE.Mesh(new THREE.BoxGeometry(10, 5, 10).translate(0, 13.5, 0), M.flag);
+  const saw = new THREE.Group();
+  saw.add(new THREE.Mesh(new THREE.CylinderGeometry(25, 25, 34, 36, 1, true).translate(0, 22, 0), new THREE.MeshStandardMaterial({ color: 0x8a8f94, metalness: 0.8, roughness: 0.3, side: THREE.DoubleSide })));
+  saw.add(new THREE.Mesh(new THREE.CylinderGeometry(25, 25, 3, 36).translate(0, 40, 0), M.steel));
+  const chuck = new THREE.Mesh(new THREE.CylinderGeometry(7, 8, 18, 16).translate(0, 87, 0), M.drillDark);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 80, 20).translate(0, 136, 0), M.drill);
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(20, 24, 80).translate(0, 152, 44), M.drillDark);
+  const batt = new THREE.Mesh(new THREE.BoxGeometry(34, 50, 28).translate(0, 152, 92), M.drill);
+  drill.add(bit, flag, saw, chuck, body, grip, batt);
+  drill.userData = { bit, flag, saw };
+}
+const bottle = new THREE.Group(); scene.add(bottle); bottle.visible = false;
+{
+  bottle.add(new THREE.Mesh(new THREE.CylinderGeometry(3.2, 1, 14, 12).translate(0, 7, 0), M.cap));
+  bottle.add(new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 10, 16).translate(0, 19, 0), M.cap));
+  bottle.add(new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 60, 20).translate(0, 54, 0), M.bottle));
+}
+let toolReq = [];
+const useDrill = (parent, p, dir, depth, k, o = {}) => { if (k > 0 && k < 1) toolReq.push({ t: 'drill', parent, p, dir, depth, k, o }); };
+const useBottle = (gl, k) => { if (k > 0 && k < 1) toolReq.push({ t: 'bottle', gl, k }); };
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _m4 = new THREE.Matrix4();
+let clockT = 0;
+function placeTools() {
+  drill.visible = false; bottle.visible = false;
+  const d = toolReq.filter(r => r.t === 'drill').pop(), b = toolReq.filter(r => r.t === 'bottle').pop();
+  if (d) {
+    const wp = d.parent.localToWorld(d.p.clone()), wd = d.dir.clone().transformDirection(d.parent.matrixWorld).normalize();
+    const k = d.k; let s;
+    if (k < 0.22) s = -45 * (1 - ease(k / 0.22));
+    else if (k < 0.72) s = d.depth * (k - 0.22) / 0.5;
+    else s = d.depth - (d.depth + 45) * ease((k - 0.72) / 0.28);
+    const yA = wd.clone().negate();
+    let zA = _v1.set(0, -1, 0).addScaledVector(yA, yA.y); // world-down projected off the axis: grip hangs down
+    if (zA.lengthSq() < 0.05) zA = _v1.set(0, 0, 1).addScaledVector(yA, -yA.z);
+    zA.normalize(); const xA = _v2.crossVectors(yA, zA).normalize();
+    _m4.makeBasis(xA, yA, zA); drill.quaternion.setFromRotationMatrix(_m4);
+    drill.position.copy(wp).addScaledVector(wd, s);
+    const r = (d.o.d || 3) / 2, ud = drill.userData;
+    ud.bit.scale.set(r, 1, r); ud.bit.rotation.y = clockT * 40;
+    ud.flag.visible = !!d.o.flag; ud.saw.visible = !!d.o.saw; ud.bit.visible = true;
+    drill.visible = true;
+  }
+  if (b) {
+    const gl = b.gl, cv = gl.userData.curve;
+    const tip = gl.localToWorld(cv.getPointAt(clamp01(b.k)).clone());
+    const n = gl.userData.n.clone().transformDirection(gl.matrixWorld), u = gl.userData.u.clone().transformDirection(gl.matrixWorld);
+    const dir = Math.abs(n.y) < 0.5 ? n.multiplyScalar(0.5).add(_v3.set(0, 0.87, 0)).normalize() : n.multiplyScalar(0.9).addScaledVector(u, 0.45).normalize();
+    bottle.position.copy(tip).addScaledVector(dir, 2);
+    bottle.quaternion.setFromUnitVectors(AX_Y, dir);
+    bottle.visible = true;
+  }
+}
+
+/* ================= build the model ================= */
+// --- frame ---
+const B_bf = part(xL, xR, FY, FY + 40, zF - 30, zF), B_bb = part(xL, xR, FY, FY + 40, zB, zB + 30);
+const C_bl = part(xL, xL + 30, FY, FY + 40, zB + 30, zF - 30), C_br = part(xR - 30, xR, FY, FY + 40, zB + 30, zF - 30);
+const B_tf = part(xL, xR, yT - 40, yT, zF - 30, zF), B_tb = part(xL, xR, yT - 40, yT, zB, zB + 30);
+const C_tl = part(xL, xL + 30, yT - 40, yT, zB + 30, zF - 30), C_tr = part(xR - 30, xR, yT - 40, yT, zB + 30, zF - 30);
+const CORNERS = [[-1, 1], [1, 1], [-1, -1], [1, -1]];   // [sx, sz]; front-left first
+const POSTS = CORNERS.map(([sx, sz]) => {
+  const x0 = sx < 0 ? xL : xR - 30, z0 = sz > 0 ? zF - 40 : zB;
+  return part(x0, x0 + 30, FY + 40, yT - 40, z0, z0 + 40);
+});
+const base = part(xL - 5, xR + 5, 10, FY, zB - 5, zF, M.base);
+const FEET = CORNERS.map(([sx, sz]) => { const f = cyl(15, 10, 'y', M.rubber, 24); f.position.set(sx * (W / 2 - 35), 5, sz * (D / 2 - 35) - 2.5); return A(f); });
+const RING_B = [B_bf, B_bb, C_bl, C_br], RING_T = [B_tf, B_tb, C_tl, C_tr];
+function ringPose(top, gap, lift) {
+  const [bf, bb, cl, cr] = top ? RING_T : RING_B;
+  off(bf, 0, lift, gap); off(bb, 0, lift, -gap); off(cl, 0, lift, 0); off(cr, 0, lift, 0);
+}
+
+// frame-corner screws: through B into the end of C, on C's centre line (15 from the side), 22 / 32 from the frame's outer face
+function ringScrews(top) {
+  const out = [];
+  CORNERS.forEach(([sx, sz], ci) => {
+    const Bp = top ? (sz > 0 ? B_tf : B_tb) : (sz > 0 ? B_bf : B_bb);
+    (top ? [yT - 22, yT - 32] : [FY + 22, FY + 32]).forEach(y => {
+      const p = lp(Bp, sx * (W / 2 - 15), y, sz * zF), n = V(0, 0, sz), d = V(0, 0, -sz);
+      out.push({ ci, Bp, p, n, d, mk: marker(Bp, p, n, 'red', true), hole: holeMark(Bp, p, n, GEO.hole3, M.holeWood), s: screwAt(Bp, p, d, 'cs60') });
+    });
+  });
+  return out;
+}
+function ringGlue(top) {
+  const y = top ? yT - 20 : FY + 20, [, , cl, cr] = top ? RING_T : RING_B;
+  return [[cl, 1], [cr, 1], [cl, -1], [cr, -1]].map(([Cp, sz]) => glue(Cp, lp(Cp, Cp.userData.home.p.x, y, sz * (zF - 30)), V(0, 0, sz), V(1, 0, 0), 30, 40));
+}
+// post screws: two per post, diagonally apart: 8 from the side / 22 from the front (or back), and 22 / 8
+function postScrews(top) {
+  const out = [];
+  CORNERS.forEach(([sx, sz], ci) => {
+    const Bp = top ? (sz > 0 ? B_tf : B_tb) : (sz > 0 ? B_bf : B_bb);
+    [[8, 22], [22, 8]].forEach(([a, b]) => {
+      const p = lp(Bp, sx * (W / 2 - a), top ? yT : FY, sz * (D / 2 - b)), n = V(0, top ? 1 : -1, 0);
+      out.push({ ci, p, Bp, n, d: n.clone().negate(), mk: marker(Bp, p, n, 'red', true), s: screwAt(Bp, p, n.clone().negate(), 'cs60') });
+    });
+  });
+  return out;
+}
+function postGlue(top) {
+  return CORNERS.map(([sx, sz], i) => {
+    const x = sx * (W / 2 - 15), z = sz * (D / 2 - 20);
+    if (top) { const pp = POSTS[i]; return glue(pp, lp(pp, x, yT - 40, z), V(0, 1, 0), V(1, 0, 0), 30, 40); }
+    const Bp = sz > 0 ? B_bf : B_bb;
+    return glue(Bp, lp(Bp, x, FY + 40, z), V(0, 1, 0), V(1, 0, 0), 30, 40);
+  });
+}
+const BC_b = ringScrews(false), BC_t = ringScrews(true);
+const GL_b = ringGlue(false), GL_t = ringGlue(true);
+const PS_b = postScrews(false), PS_t = postScrews(true);
+const PG_b = postGlue(false), PG_t = postGlue(true);
+
+// base screws 4×40 from underneath, four per side on the strip centre lines, ≥80 from the corners
+const BASE_S = [];
+[89, 243, 397, 551].forEach(X => [zF - 15, zB + 15].forEach(z => BASE_S.push([X - W / 2, z])));
+[98.75, 266.25, 433.75, 601.25].forEach(Z => [xL + 15, xR - 15].forEach(x => BASE_S.push([x, zF - Z])));
+const BS = BASE_S.map(([x, z]) => {
+  const p = lp(base, x, 10, z), n = V(0, -1, 0);
+  return { p, n, mk: marker(base, p, n, 'red', true), s: screwAt(base, p, V(0, 1, 0), 'cs40') };
+});
+const pencil = (() => {
+  const y = 9.4, r = (x0, x1, z0, z1) => [x0, y, z0, x1, y, z0, x1, y, z0, x1, y, z1, x1, y, z1, x0, y, z1, x0, y, z1, x0, y, z0];
+  const arr = [...r(xL, xR, zB, zF), ...r(xL + 30, xR - 30, zB + 30, zF - 30)];
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+  const ls = new THREE.LineSegments(g, M.pencil); ls.position.copy(base.userData.home.p).negate();
+  return A(ls, base);
+})();
+
+// --- props ---
+const battens = [-1, 1].map(s => A(boxR(s * 200 - 20, s * 200 + 20, 0, 40, -400, 400, M.batten, M.woodEdge), scene));
+const brace = (() => {
+  const a = V(xL - 12, FY + 60, zF - 40), b = V(xL - 12, yT - 120, zB + 60), len = a.distanceTo(b);
+  const m = mesh(new THREE.BoxGeometry(14, len, 24), M.batten, M.woodEdge);
+  m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(AX_Y, b.clone().sub(a).normalize());
+  return A(m);
+})();
+const board = A(boxR(-400, 400, 0, 18, -380, 380, M.board, M.woodEdge));
+function clampObj(x, z) {
+  const g = new THREE.Group();
+  g.add(boxR(-22, 22, 21, 27, -14, 14, M.clamp));          // pad on the sheet
+  g.add(boxR(-22, 120, 27, 37, -6, 6, M.clamp));           // arm
+  g.add(boxR(110, 120, -12, 37, -6, 6, M.clamp));          // bar
+  g.add(boxR(118, 175, 18, 30, -9, 9, M.clampH));          // handle
+  g.position.set(x, 0, z); if (x < 0) g.rotation.y = Math.PI;
+  return A(g);
+}
+const clamps = [clampObj(300, 0), clampObj(-300, 0)];
+const blocks = [-1, 1].map(s => A(boxR(s * 230 - 30, s * 230 + 30, 0, FY, zF + 3, zF + 33, M.batten, M.woodEdge)));
+
+// --- door (pivot on the hinge axis: front-left outer corner) ---
+const DG = A(new THREE.Group(), inner, { vis: true }); DG.position.set(xL - 3, 0, zF + 3); DG.userData.home.p.copy(DG.position);
+const stL = part(0, 40, FY, FY + HD, 0, 30, M.wood, DG), stR = part(WO - 40, WO, FY, FY + HD, 0, 30, M.wood, DG);
+const rlB = part(40, WO - 40, FY, FY + 40, 0, 30, M.wood, DG), rlT = part(40, WO - 40, FY + HD - 40, FY + HD, 0, 30, M.wood, DG);
+const DOOR_Y = [FY + 12, FY + 28, FY + HD - 28, FY + HD - 12];
+const DS = [];
+[[stL, 0, -1], [stR, WO, 1]].forEach(([st, x, sn], si) => DOOR_Y.forEach(y => {
+  const p = lp(st, x, y, 15), n = V(sn, 0, 0);
+  DS.push({ si, y, p, st, n, d: n.clone().negate(), mk: marker(st, p, n, 'red', true), s: screwAt(st, p, n.clone().negate(), 'cs60') });
+}));
+const DGL = [[rlB, 40, -1], [rlT, 40, -1], [rlB, WO - 40, 1], [rlT, WO - 40, 1]].map(([r, x, sn]) =>
+  glue(r, lp(r, x, r.userData.home.p.y, 15), V(sn, 0, 0), V(0, 0, 1), 30, 40));
+
+// --- panels ---
+// panel-local coords: u to the right and v up as seen from OUTSIDE, w outward; inner face at w = 0
+function poseFromBasis(U, Vv, Wn, o) { const m = new THREE.Matrix4().makeBasis(V(...U), V(...Vv), V(...Wn)).setPosition(V(...o)); return m; }
+function poseOf(m) { const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); m.decompose(p, q, s); return { p, q }; }
+function makePanel(key, Wp, Hp, homeM, parent, big = []) {
+  const g = new THREE.Group(); const h = poseOf(homeM); g.position.copy(h.p); g.quaternion.copy(h.q);
+  A(g, parent);
+  g.add(boxR(0, Wp, 0, Hp, 0, TS, M.sheet, M.sheetEdge));
+  const cp = []; for (let u = 10; u < Wp; u += 10) cp.push(u, 1, TS + 0.05, u, Hp - 1, TS + 0.05);
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3));
+  g.add(new THREE.LineSegments(cg, M.chan));
+  const filmFull = A(boxR(0, Wp, 0, Hp, TS, TS + 0.4, M.film), g), filmIn = A(boxR(32, Wp - 32, 32, Hp - 32, TS, TS + 0.4, M.film), g);
+  const nW = V(0, 0, 1);
+  const holes = perim(0, Wp, 0, Hp).map(([u, v]) => {
+    const p = V(u, v, TS);
+    return { u, v, p, cross: marker(g, p, nW, 'blue', true), hole: holeMark(g, p, nW, GEO.hole6, M.holeDark),
+      pilot: marker(g, p, nW, 'red', true), s: screwAt(g, p, V(0, 0, -1), 'pan') };
+  });
+  // drilling order: around the perimeter; screwing order: corners, then the middle of each edge, then the rest
+  const ang = hh => Math.atan2(hh.v - Hp / 2, hh.u - Wp / 2);
+  const drillOrder = [...holes].sort((a, b) => ang(a) - ang(b));
+  const isC = hh => (hh.u < 20 || hh.u > Wp - 20) && (hh.v < 20 || hh.v > Hp - 20);
+  const isM = hh => Math.abs(hh.u - Wp / 2) < 1 || Math.abs(hh.v - Hp / 2) < 1;
+  const screwOrder = [...holes.filter(isC), ...holes.filter(hh => !isC(hh) && isM(hh)), ...holes.filter(hh => !isC(hh) && !isM(hh))];
+  const bigs = big.map(([u, v]) => {
+    const p = V(u, v, TS);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(23.5, 26, 40), M.holeDark); ring.position.set(u, v, TS + 0.5);
+    const plug = new THREE.Mesh(new THREE.CylinderGeometry(25, 25, TS, 36).rotateX(Math.PI / 2), M.sheet); plug.position.set(u, v, TS / 2);
+    const mk = new THREE.Mesh(new THREE.RingGeometry(25, 28, 40), MK.purple); mk.position.set(u, v, TS + 0.8);
+    return { u, v, p, ring: A(ring, g), plug: A(plug, g), mk: A(mk, g), center: marker(g, p, nW, 'purple', true) };
+  });
+  const tapeGeo = (y0, y1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(Wp, y1 - y0, TS + 1).translate(Wp / 2, (y0 + y1) / 2, TS / 2), M.tape); return A(m, g); };
+  const tape = [tapeGeo(-1, 22), tapeGeo(Hp - 22, Hp + 1)];
+  const homeP = poseOf(homeM);
+  return { key, g, Wp, Hp, holes, drillOrder, screwOrder, bigs, tape, filmFull, filmIn, home: homeP, n: V(0, 0, 1).applyQuaternion(homeP.q) };
+}
+const PL = makePanel('L', D, F, poseFromBasis([0, 0, 1], [0, 1, 0], [-1, 0, 0], [xL, FY, zB]), inner);
+const PR = makePanel('R', D, F, poseFromBasis([0, 0, -1], [0, 1, 0], [1, 0, 0], [xR, FY, zF]), inner);
+const PB = makePanel('B', WO, F, poseFromBasis([-1, 0, 0], [0, 1, 0], [0, 0, -1], [xR + 3, FY, zB]), inner, [[113, 95]]);
+const PT = makePanel('T', WO, D + 3, poseFromBasis([1, 0, 0], [0, 0, -1], [0, 1, 0], [xL - 3, yT, zF]), inner, [[WO - 103, D + 3 - 113]]);
+const PD = makePanel('D', WO, HD, poseFromBasis([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, FY, 30]), DG);
+const PANELS = [PL, PR, PB, PT, PD];
+const HINGE_HOLE = PL.holes.find(hh => Math.abs(hh.u - (D - 15)) < 1 && Math.abs(hh.v - F / 2) < 1);
+// bench poses (lying flat, outside up, u → +x, v → away from the front)
+const DG_INV = new THREE.Matrix4().makeTranslation(xL - 3, 0, zF + 3).invert();
+function bench(Pn, cx, cz, y = 18, lift = 0) {
+  const m = poseFromBasis([1, 0, 0], [0, 0, -1], [0, 1, 0], [cx - Pn.Wp / 2, y + lift, cz + Pn.Hp / 2]);
+  if (Pn === PD) m.premultiply(DG_INV);
+  return poseOf(m);
+}
+const OVER = { L: [-790, -400], R: [0, -400], B: [790, -400], T: [-400, 430], D: [400, 430] };
+function setPose(Pn, a, b, e = 1) {
+  Pn.g.visible = true;
+  if (!b) { Pn.g.position.copy(a.p); Pn.g.quaternion.copy(a.q); return; }
+  Pn.g.position.lerpVectors(a.p, b.p, e); Pn.g.quaternion.slerpQuaternions(a.q, b.q, e);
+}
+const atBench = Pn => bench(Pn, 0, 0);
+const atOver = Pn => bench(Pn, OVER[Pn.key][0], OVER[Pn.key][1], 0.5);
+// fit a panel onto the frame: slide in along its outward normal
+function panelIn(Pn, k, dist = 420) {
+  Pn.g.visible = true;
+  Pn.g.quaternion.copy(Pn.home.q);
+  const s = dist * (1 - ease(clamp01(k)));
+  Pn.g.position.copy(Pn.home.p);
+  if (Pn === PT) Pn.g.position.y += s; else Pn.g.position.addScaledVector(Pn.n, s);
+  Pn.filmFull.visible = false; Pn.filmIn.visible = true;
+}
+function drillHoles(Pn, c, k, list) {   // Ø6 holes on the bench
+  list.forEach((hh, i) => {
+    const kk = stag(k, i, list.length, 1.25);
+    if (kk >= 0.72) hh.hole.visible = true;
+    if (c.cur && kk < 0.72) hh.cross.visible = true;
+    if (c.cur) useDrill(Pn.g, hh.p, V(0, 0, -1), 7, kk, { d: 6 });
+  });
+}
+function pilots(Pn, c, k, skip) {      // Ø3 pilot holes through each Ø6 hole, ~10 mm into the wood
+  const list = Pn.drillOrder.filter(hh => hh !== skip);
+  list.forEach((hh, i) => {
+    const kk = stag(k, i, list.length, 1.25);
+    if (c.cur && kk > 0) hh.pilot.visible = true;
+    if (c.cur) useDrill(Pn.g, hh.p, V(0, 0, -1), 13, kk, { d: 3, flag: true });
+  });
+}
+function panelScrews(Pn, k, skip) {
+  const list = Pn.screwOrder.filter(hh => hh !== skip);
+  list.forEach((hh, i) => drive(hh.s, stag(k, i, list.length, 2)));
+}
+function panelReady(Pn) { Pn.g.visible = true; Pn.holes.forEach(hh => { hh.hole.visible = true; }); }
+
+// --- hinges and latches ---
+const HY = [FY + 90, FY + HD / 2, FY + HD - 90];
+const HINGES = HY.map(yc => {
+  const fixed = A(boxR(xL - 4.5, xL - 3, yc - 25, yc + 25, zF - 16, zF + 1, M.steel));
+  const leaf = new THREE.Group();
+  leaf.add(boxR(-1.5, 0, yc - 25, yc + 25, 2, 19, M.steel));
+  const kn = cyl(3, 50, 'y', M.steel, 12); kn.position.set(-1.5, yc, 0); leaf.add(kn);
+  A(leaf, DG);
+  const fs = [-15, 15].map(dy => { const p = lp(fixed, xL - 4.5, yc + dy, zF - 7.5), n = V(-1, 0, 0); return { p, mk: marker(fixed, p, n, 'red', true), s: screwAt(fixed, p, V(1, 0, 0), 'small') }; });
+  const ls = [-15, 15].map(dy => { const p = V(-1.5, yc + dy, 10.5), n = V(-1, 0, 0); return { p, mk: marker(leaf, p, n, 'red', true), s: screwAt(leaf, p, V(1, 0, 0), 'small') }; });
+  return { yc, fixed, leaf, fs, ls };
+});
+const LY = [FY + 260, FY + 420];
+const LATCH = LY.map(y => {
+  const body = new THREE.Group();
+  body.add(boxR(xR + 3, xR + 9, y - 14, y + 14, zF - 24, zF - 2, M.steel));
+  body.add(boxR(xR + 9, xR + 12, y - 3, y + 3, zF - 18, zF + 19, M.steel));
+  A(body);
+  const hook = part(WO, WO + 5, y - 9, y + 9, 10, 24, M.steel, DG);
+  const bs = [-9, 9].map(dy => { const p = V(xR + 9, y + dy, zF - 21), n = V(1, 0, 0); return { p, mk: marker(body, p, n, 'red', true), s: screwAt(body, p, V(-1, 0, 0), 'small') }; });
+  const hs = [-5, 5].map(dy => { const p = lp(hook, WO + 5, y + dy, 17), n = V(1, 0, 0); return { p, s: screwAt(hook, p, V(-1, 0, 0), 'small') }; });
+  return { y, body, hook, bs, hs };
+});
+const FOAM = [[xL + 2, xL + 12, FY, yT], [xR - 12, xR - 2, FY, yT], [xL + 12, xR - 12, FY + 15, FY + 25], [xL + 12, xR - 12, yT - 25, yT - 15]]
+  .map(([x0, x1, y0, y1]) => A(boxR(x0, x1, y0, y1, zF, zF + 3, M.foam)));
+
+// --- silicone (optional) ---
+const SIL = [
+  [V(xL - 4, FY + 1.5, zF - 2), V(xL - 4, FY + 1.5, zB - 4)], [V(xR + 4, FY + 1.5, zF - 2), V(xR + 4, FY + 1.5, zB - 4)],
+  [V(xL - 2, FY + 1.5, zB - 5), V(xR + 2, FY + 1.5, zB - 5)],
+  [V(xL - 4, FY, zB - 4), V(xL - 4, yT, zB - 4)], [V(xR + 4, FY, zB - 4), V(xR + 4, yT, zB - 4)]
+].map(([a, b]) => tubePath(inner, [a, b], 3.2, M.sil, 40));
+
+// --- grommets, printer, AMS, cables ---
+const GR_B = (() => { const m = new THREE.Mesh(new THREE.TorusGeometry(25, 4, 10, 32), M.grommet); m.position.set(xR - 110, FY + 95, zB - 3.5); return A(m); })();
+const GR_T = (() => { const m = new THREE.Mesh(new THREE.TorusGeometry(25, 4, 10, 32), M.grommet); m.rotation.x = Math.PI / 2; m.position.set(xR - 100, yT + 3.5, zB + 110); return A(m); })();
+const printer = (() => {
+  const g = new THREE.Group(); g.position.set(0, FY, PR_Z);
+  g.add(boxR(-55, 55, 0, 62, -205, 205, M.pDark), boxR(-150, 150, 0, 20, 172, 205, M.pDark), boxR(-150, 150, 0, 20, -205, -172, M.pDark));
+  g.add(boxR(70, 150, 20, 72, 188, 203, M.pDark), boxR(78, 142, 28, 64, 203, 204.5, M.screen));
+  g.add(boxR(-192, -152, 0, 430, -80, -40, M.pLight), boxR(152, 192, 0, 430, -80, -40, M.pLight), boxR(-192, 192, 395, 430, -80, -40, M.pLight), boxR(-192, 192, 0, 45, -80, -40, M.pDark));
+  const bed = new THREE.Group(); bed.add(boxR(-135, 135, 62, 80, -135, 135, M.pBed), boxR(-128, 128, 80, 84, -128, 128, M.plate));
+  const xb = new THREE.Group(); xb.position.y = 124; xb.add(boxR(-152, 152, 50, 82, -40, -12, M.pDark));
+  const head = new THREE.Group(); head.add(boxR(-28, 28, 10, 95, -14, 40, M.pLight), boxR(-20, 20, 30, 80, 40, 41.5, M.pDark)); xb.add(head);
+  g.add(xb); A(bed, g, { vis: true }); g.userData.bed = bed;
+  return A(g);
+})();
+const AMS_X = xR + 3 + 275;
+const ams = (() => {
+  const g = new THREE.Group(); g.position.set(AMS_X, 0, -40);
+  g.add(boxR(-200, 200, 0, 30, -110, 110, M.pDark), boxR(-30, 30, 30, 330, -30, 30, M.pLight), boxR(-45, 45, 330, 352, -45, 45, M.pDark));
+  [[-105, 75, 0xd9534f], [105, 75, 0xf2f2ee], [-105, -75, 0x3a7bd5], [105, -75, 0x2f9e8c]].forEach(([x, z, col]) => {
+    const s = cyl(100, 66, 'z', new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 }), 36); s.position.set(x, 160, z); g.add(s);
+    const h = cyl(28, 68, 'z', M.hub, 16); h.position.set(x, 160, z); g.add(h);
+  });
+  return A(g);
+})();
+const POWER = tubePath(inner, [V(330, 2, -620), V(280, 40, -470), V(xR - 110, FY + 95, zB - 40), V(xR - 110, FY + 95, zB + 10), V(170, 70, -240), V(140, 55, PR_Z - 205)], 3.2, M.cable, 140);
+const headTop = V(0, FY + 124 + 95, PR_Z + 12);
+const PTFE = tubePath(inner, [V(AMS_X, 352, -40), V(AMS_X - 50, 470, -40), V(xR + 40, 830, zB + 110), V(xR - 100, yT + 3, zB + 110), V(xR - 115, yT - 90, zB + 140), V(60, 470, -60), headTop],
+  2.4, M.ptfe, 160);
+
+/* ================= labels used by the shots ================= */
+const nX = V(1, 0, 0), nZ = V(0, 0, 1);
+const LB = {
+  // step 1
+  p1: lab(PL.g, V(D / 2, F / 2, TS), C('P1 侧板 700 × 680（2 块）', 'P1 side panel 700 × 680 (×2)'), 'info', 0, -60),
+  out: lab(PL.g, V(D * 0.72, F * 0.72, TS), C('印字的保护膜面 = 外侧，朝上；在膜上写板号和「外」', 'Printed film = outside, face up; write the panel number and "OUT" on it'), 'info', 60, -50),
+  chan: lab(PL.g, V(D * 0.3, F * 0.35, TS), C('孔道竖向（沿 680）', 'Channels run along 680 (vertical)'), 'info', -40, 40),
+  hole16: lab(PL.g, V(15, 15, TS), C('孔心距边 15 · 每边 5 孔 · 四角共用 · 共 16 孔', 'Centres 15 from the edge · 5 per edge · corners shared · 16 holes'), 'hole', 90, -70),
+  d6: lab(PL.g, V(D - 15, F / 2, TS), C('Ø6 钻头 · 低速轻压 · 带膜钻', 'Ø6 bit · low speed, light pressure · film on'), 'hole', -40, -70),
+  clamp: lab(PL.g, V(D / 2 + 300, F / 2, TS), C('板下垫废木板，F 夹压紧，薄壁才不会崩', 'Scrap board under the sheet, clamped, so the thin walls do not crack'), 'info', 40, 70),
+  p2: lab(PB.g, V(WO / 2, F * 0.62, TS), C('P2 后板 646 × 680：同样 16 个 Ø6 孔', 'P2 back panel 646 × 680: the same 16 × Ø6'), 'hole', 0, -60),
+  big2: lab(PB.g, V(113, 95, TS), C('Ø50 过线孔：从外侧看距左 113、距下 95', 'Ø50 cable hole: 113 from the left, 95 from the bottom, seen from outside'), 'big', 120, -60),
+  pilot6: lab(PB.g, V(113, 95, TS), C('① 先钻 Ø6 中心孔定位 → ② 再用 Ø50 开孔器', '① Ø6 centre hole first → ② then the Ø50 hole cutter'), 'big', 110, 50),
+  p3: lab(PT.g, V(WO / 2, (D + 3) * 0.4, TS), C('P3 顶板 646 × 703：孔道前后向（沿 703）', 'P3 top panel 646 × 703: channels front to back (along 703)'), 'hole', -60, 60),
+  big3: lab(PT.g, V(WO - 103, D + 3 - 113, TS), C('Ø50：距右 103、距后边 113（远离你的那条边是后边）', 'Ø50: 103 from the right, 113 from the rear edge (the edge away from you)'), 'big', -150, -50),
+  ovL: lab(PL.g, V(D / 2, F / 2, TS), C('P1 左侧板', 'P1 left side'), 'info', 0, -30),
+  ovR: lab(PR.g, V(D / 2, F / 2, TS), C('P1 右侧板', 'P1 right side'), 'info', 0, -30),
+  ovB: lab(PB.g, V(WO / 2, F / 2, TS), C('P2 后板', 'P2 back'), 'info', 0, -30),
+  ovT: lab(PT.g, V(WO / 2, D / 2, TS), C('P3 顶板', 'P3 top'), 'info', 0, -30),
+  ovD: lab(PD.g, V(WO / 2, HD / 2, TS), C('P4 门板：拉手孔等拿到拉手再开', 'P4 door: drill the handle holes once you have the handle'), 'info', 0, -30),
+  tape: lab(PT.g, V(WO / 2, D + 3, TS), C('（可选）铝箔胶带封住两条敞开孔道的切边：侧/后/门板的上下边，顶板的前后边', '(Optional) foil tape over the two open-channel edges: top and bottom of the side, back and door panels, front and back of the top'), 'opt', 140, -30),
+  // step 2
+  B: lab(B_bf, V(0, 20, 15), C('B 640 · 前后梁，通长', 'B 640 · front/back rail, full length'), 'info', 60, -60),
+  C: lab(C_br, V(0, 20, 0), C('C 640 · 侧梁，夹在 B 之间', 'C 640 · side rail, between the B rails'), 'info', 40, -60),
+  onEdge: lab(C_bl, V(0, 20, 0), C('都立放：40 那面朝上下', 'All on edge: 40 mm up'), 'info', -40, -60),
+  mark2: lab(B_bf, lp(B_bf, xL + 15, FY + 32, zF), C('Ø3 引孔 ×2：C 的中线上（离侧面 15），离底面 22 和 32', 'Ø3 pilots ×2: on C\'s centre line (15 from the side), 22 and 32 up from the bottom'), 'drill', 130, -70),
+  dry: lab(B_bf, lp(B_bf, xL + 15, FY + 40, zF), C('先干拼对齐（不涂胶），穿过 B 再钻进 C 约 25 mm', 'Dry-fit first (no glue), drill through B and about 25 mm into C'), 'drill', 110, -80),
+  glueC: lab(C_bl, lp(C_bl, xL + 15, FY + 40, zF - 30), C('白乳胶涂满 C 的端面（4 个角都涂）', 'PVA over the whole end of C (all 4 corners)'), 'glue', 120, -70),
+  screw2: lab(B_bf, lp(B_bf, xL + 15, FY + 22, zF), C('每角 2 颗 4×60 沉头，螺丝头略低于木面', 'Two 4×60 countersunk per corner, heads just below the surface'), 'screw', 130, 50),
+  wipe: lab(B_bf, lp(B_bf, xL + 30, FY + 40, zF - 30), C('挤出来的胶用湿布擦掉', 'Wipe off squeezed-out glue with a damp cloth'), 'glue', 140, -70),
+  diag2: lab(B_bf, V(0, 20, 0), C('两条对角线 a、b 相差 ≤ 2 mm；等胶初固约 30 分钟', 'Diagonals a and b within 2 mm; let the glue grab for about 30 min'), 'warn', 0, 60),
+  notBase: lab(C_br, V(0, 0, 0), C('先别装到底板上', 'Not on the base yet'), 'warn', 60, 50),
+  // step 3
+  battens: lab(battens[1], V(0, 20, 380), C('两条垫木把底框架空：螺丝要从下面打', 'Two battens lift the frame: the screws go in from below'), 'info', 60, -50),
+  glueP: lab(B_bf, lp(B_bf, xL + 15, FY + 40, zF - 20), C('立柱落脚处（或立柱端面）涂白乳胶', 'PVA where each post stands (or on the post end)'), 'glue', 100, -70),
+  orient: lab(POSTS[1], V(0, 150, 0), C('30 面朝前后，40 面朝左右，外侧与底框外沿齐平', '30 mm faces front/back, 40 mm faces left/right, flush with the frame outside'), 'info', 80, -40),
+  under3: lab(B_bf, lp(B_bf, xL + 8, FY, zF - 22), C('① 离侧面 8 · 离前面 22', '① 8 from the side · 22 from the front'), 'drill', -160, -10),
+  under3b: lab(B_bf, lp(B_bf, xL + 22, FY, zF - 8), C('② 离侧面 22 · 离前面 8', '② 22 from the side · 8 from the front'), 'drill', 150, -30),
+  depth3: lab(B_bf, lp(B_bf, xL + 15, FY, zF - 15), C('Ø3：穿过 40 mm 框梁 + 进立柱约 20 mm', 'Ø3: through the 40 mm rail + about 20 mm into the post'), 'drill', 170, 70),
+  screw3: lab(B_bf, lp(B_bf, xL + 15, FY, zF - 15), C('每根 2 颗 4×60，螺丝头拧到低于底面', 'Two 4×60 per post, heads below the bottom face'), 'screw', 80, 80),
+  wobble: lab(POSTS[0], V(0, 250, 0), C('立柱现在会晃：请人扶，或临时钉一根斜撑', 'The posts wobble now: get a helper or tack on a temporary brace'), 'warn', -80, -60),
+  square3: lab(POSTS[1], V(0, 200, 0), C('直角尺检查立柱垂直；可选：内侧加 L 角码', 'Check the posts are square; optional: L brackets inside'), 'info', 80, -40),
+  // step 4
+  top41: lab(B_tf, lp(B_tf, xL + 15, yT - 22, zF), C('照第 2 步：干拼钻孔 → 涂胶 → 每角 2 颗 4×60；高度从顶面量 22 / 32', 'As step 2: dry-fit and drill → glue → two 4×60 per corner; 22 / 32 measured from the top face'), 'screw', 140, -70),
+  glueTop: lab(POSTS[0], V(0, (P) / 2, 0), C('立柱顶端涂白乳胶', 'PVA on the post tops'), 'glue', 90, -50),
+  flushT: lab(B_tf, V(0, 0, 15), C('压到立柱上，外沿对齐', 'Set it on the posts, edges flush'), 'info', 0, -60),
+  top44: lab(B_tf, lp(B_tf, xL + 15, yT, zF - 15), C('从上往下：Ø3 引孔 + 每根立柱 2 颗 4×60（位置同第 3 步）', 'From above: Ø3 pilots + two 4×60 per post (positions as step 3)'), 'drill', 130, -70),
+  diag4: lab(B_tf, V(0, 0, 15), C('前面、侧面、顶面的对角线都 ≤ 2 mm', 'Front, side and top diagonals all within 2 mm'), 'warn', 0, -70),
+  flip: lab(B_bf, V(0, 0, 0), C('整个框架倒过来：顶框着地', 'Turn the frame upside down: top frame on the floor'), 'info', 0, 70),
+  baseOn: lab(base, V(0, -10, 0), C('底板也翻过来盖上：前面齐平，左、右、后各多出 5 mm', 'Lay the base on, also upside down: flush at the front, 5 mm over at left, right and back'), 'info', 0, -80),
+  pencil: lab(base, lp(base, xL + 15, 10, 0), C('沿框架内外用铅笔描出木方位置', 'Pencil round the strips, inside and out'), 'info', -60, -60),
+  base48: lab(base, lp(base, -W / 2 + 89, 10, zF - 15), C('木方中线上钻 Ø3，4×40 沉头每边 4 颗，离角 ≥ 80', 'Ø3 on the strip centre lines, four 4×40 per side, ≥ 80 from the corners'), 'drill', -40, -90),
+  noglueBase: lab(base, lp(base, 0, 10, 0), C('底板这里不涂胶，只用螺丝', 'No glue on the base: screws only'), 'no', 0, 40),
+  feet: lab(FEET[1], V(0, 0, 0), C('（可选）趁倒着贴橡胶脚垫', '(Optional) stick on rubber feet while it is upside down'), 'opt', 60, -60),
+  // step 5
+  film: lab(PL.g, V(D / 2, F / 2, TS), C('撕掉朝内那面的保护膜；外膜沿四边揭开约 3 cm（否则会被垫圈压住）', 'Peel the inner film; peel the outer film back ~3 cm round the edges (or the washers trap it)'), 'info', -30, -60),
+  sit: lab(PL.g, V(D * 0.5, 0, TS), C('立在底板多出的 5 mm 边上', 'Stands on the 5 mm of base that sticks out'), 'info', 0, 60),
+  front: lab(PL.g, V(D, F * 0.75, TS), C('前沿与立柱前面齐平；纸胶带临时固定', 'Front edge flush with the posts; tape it in place'), 'info', 70, -40),
+  noglue: lab(PL.g, V(D * 0.35, F * 0.62, TS), C('阳光板不涂胶！只用螺丝 + 大垫圈', 'No glue on the panels! Screws and large washers only'), 'no', 0, -40),
+  pilot5: lab(PL.g, V(D - 15, 15, TS), C('Ø3 钻头透过 Ø6 孔给木头钻引孔，进木头约 10 mm（钻头贴胶带做深度记号）', 'Ø3 through each Ø6 hole, ~10 mm into the wood (tape on the bit as a depth mark)'), 'drill', 60, -90),
+  screw5: lab(PL.g, V(15, 15, TS), C('4×12 盘头 + M6 加大垫圈（4 mm 板用 4×14）', '4×12 pan-head + M6 large washer (4×14 for 4 mm sheet)'), 'screw', 60, -80),
+  order5: lab(PL.g, V(D / 2, F - 15, TS), C('顺序：先四角 → 每条边中间 → 往两端', 'Order: corners → middle of each edge → outward'), 'screw', 0, -50),
+  torque: lab(PL.g, V(15, F / 2, TS), C('拧到垫圈刚贴紧就停，再回 1/4 圈', 'Stop when the washer seats, then back off a quarter turn'), 'warn', -40, -60),
+  skip: lab(PL.g, V(D - 15, F / 2, TS), C('这个孔（离底约 340）先不装螺丝：第 8 步中间的合页会压住它', 'Leave this hole (≈340 up) empty: the middle hinge covers it in step 8'), 'warn', 150, -60),
+  pr: lab(PR.g, V(D / 2, F / 2, TS), C('右侧板同样：引孔 → 螺丝 + 垫圈', 'Right panel the same: pilots → screws + washers'), 'info', 0, -50),
+  pb: lab(PB.g, V(WO / 2, F * 0.62, TS), C('后板最后装，两边盖住侧板后沿', 'Back panel last, covering the side panels\' rear edges'), 'info', 0, -50),
+  pbBig: lab(PB.g, V(113, 95, TS), C('Ø50 过线孔在右下（从箱外看在左下）', 'Ø50 hole at lower right (lower left seen from behind)'), 'big', 120, -40),
+  // step 6
+  pt: lab(PT.g, V(WO / 2, (D + 3) / 2, TS), C('孔道前后向；前沿与框架前面齐平；盖住侧板和后板上沿', 'Channels front to back; front edge flush; covers the side and back panel top edges'), 'info', 0, -60),
+  ptBig: lab(PT.g, V(WO - 103, D + 3 - 113, TS), C('Ø50 孔在右后角', 'Ø50 hole at the back right'), 'big', 60, -50),
+  pt2: lab(PT.g, V(15, 15, TS), C('同样：Ø3 引孔约 10 mm → 4×12 + 大垫圈', 'Same: Ø3 pilots ~10 mm → 4×12 + large washers'), 'screw', -30, -70),
+  sil: lab(inner, V(xR + 4, FY + 300, zB - 4), C('（可选）中性透明硅酮胶补转角缝、底边缝', '(Optional) neutral-cure clear silicone in the corner and bottom gaps'), 'sil', 120, -40),
+  noAcid: lab(inner, V(-150, FY + 2, zB - 5), C('别用酸性玻璃胶 / 502 / 万能胶，会伤 PC 板', 'No acid-cure silicone, super glue or contact cement: they damage PC'), 'no', -40, 60),
+  // step 7
+  dSt: lab(stL, V(0, 200, 15), C('D 683 × 2：竖梃，左右通长，40 面朝前', 'D 683 × 2: stiles, full height, 40 mm face front'), 'info', -110, -40),
+  dRl: lab(rlB, V(0, 0, 15), C('E 566 × 2：横档，夹在两端之间', 'E 566 × 2: rails, between the stile ends'), 'info', 60, -60),
+  mark7: lab(stL, lp(stL, 0, FY + 28, 15), C('竖梃外侧面中线（离正面 15），离横档上下边各 12', 'Outer edge of the stile, on its centre line (15 from the front), 12 in from the rail edges'), 'drill', -130, -70),
+  dry7: lab(stL, lp(stL, 0, FY + 20, 15), C('干拼对齐，Ø3 穿过竖梃 40 mm，再进横档约 20 mm', 'Dry-fit, then Ø3 through the 40 mm stile and about 20 mm into the rail'), 'drill', -130, -80),
+  glue7: lab(rlB, lp(rlB, 40, FY + 40, 15), C('白乳胶涂满横档两端（4 处）', 'PVA over both ends of each rail (4 places)'), 'glue', -100, -80),
+  screw7: lab(stL, lp(stL, 0, FY + 20, 15), C('每角 2 颗 4×60', 'Two 4×60 per corner'), 'screw', -100, 50),
+  diag7: lab(rlB, V(0, 300, 15), C('对角线 ≤ 2 mm：门板装上后就改不了了', 'Diagonals within 2 mm: once the panel is on you cannot fix it'), 'warn', 0, 0),
+  pd: lab(PD.g, V(WO / 2, HD * 0.65, TS), C('孔道竖向，四边与门框对齐；同样引孔 + 4×12 + 大垫圈', 'Channels vertical, edges flush with the frame; same pilots + 4×12 + washers'), 'info', 0, -60),
+  noglueD: lab(PD.g, V(WO / 2, HD * 0.35, TS), C('门板也不涂胶', 'No glue on the door panel either'), 'no', 0, 0),
+  // step 8
+  blocks: lab(blocks[1], V(0, 0, 15), C('门下垫木块：门底与底板上表面齐平', 'Blocks under the door: its bottom level with the base top'), 'info', 60, -50),
+  flushD: lab(DG, V(WO, 400, 30), C('门贴住框前面，左右与侧板外面对齐', 'Door against the frame front, sides flush with the panels'), 'info', 90, -40),
+  hinge: lab(HINGES[2].fixed, V(0, 0, 0), C('一片贴门框左侧面，一片贴左侧板外面（下面是立柱）；铰轴在左前角', 'One leaf on the door\'s left edge, one on the left panel over the post; pin at the front-left corner'), 'info', -150, -60),
+  hingeDrill: lab(HINGES[1].fixed, V(-1, 15, -9.5 + 8), C('合页孔：阳光板上先钻 Ø4 过孔 → 木头钻 Ø2.5 引孔 → 自带螺丝', 'Hinge holes: Ø4 clearance in the sheet → Ø2.5 pilot in the wood → supplied screws'), 'drill', -170, -70),
+  hingeCover: lab(HINGES[1].fixed, V(-1, -2, -9), C('中间合页正好压住第 5 步留空的孔', 'The middle hinge covers the hole left empty in step 5'), 'warn', -150, 70),
+  latch: lab(LATCH[1].body, V(xR + 12, LY[1], zF - 13), C('搭扣体装在右侧板外、靠前沿（下面是右前立柱）', 'Latch body on the right panel near the front (front-right post behind)'), 'info', 140, -60),
+  latchDrill: lab(LATCH[0].body, V(xR + 9, LY[0] - 9, zF - 21), C('同合页：Ø4 过孔（板）→ Ø2.5 引孔（木）', 'As the hinges: Ø4 clearance (sheet) → Ø2.5 pilot (wood)'), 'drill', 140, 50),
+  hook: lab(LATCH[0].hook, V(5, 0, 0), C('关上门再装挂钩：扣上要贴紧，松了就把挂钩往后挪 1–2 mm', 'Close the door, then fit the hook: it should pull tight; if loose move it back 1–2 mm'), 'info', 150, 40),
+  foam: lab(FOAM[3], V(0, 0, 0), C('（可选）门封泡棉条贴在前框上', '(Optional) door seal foam on the front frame'), 'opt', 0, -60),
+  swing: lab(DG, V(WO, 400, 30), C('开关几次，确认不卡', 'Open and close a few times; it must not bind'), 'info', 60, -40),
+  // step 9
+  gr: lab(GR_B, V(0, 0, 0), C('（可选）Ø50 孔装毛刷过线孔', '(Optional) brush grommets in the Ø50 holes'), 'opt', -90, -60),
+  grT: lab(GR_T, V(0, 0, 0), C('顶板过线孔', 'Top hole'), 'opt', 60, -40),
+  centre: lab(printer, V(0, 430, -60), C('左右居中，后面留插线空间', 'Centred left to right, room behind for the cable'), 'info', 0, -60),
+  power: lab(POWER, V(xR - 110, FY + 95, zB - 40), C('拔下 A1 端插头 → 电源线穿过后板孔 → 插回', 'Unplug at the A1 → feed the cable through the back hole → plug back in'), 'info', 80, -70),
+  amsL: lab(ams, V(0, 352, 0), C('AMS lite 放箱外右侧；PTFE 管和线缆走顶板过线孔', 'AMS lite outside on the right; PTFE tube and cable through the top hole'), 'info', 60, -70),
+  bed: lab(printer, V(0, 90, 0), C('手推热床走一遍：最前、最后都不碰框', 'Push the bed through its travel: it must clear the frame at both ends'), 'info', 0, -110),
+  final: lab(B_tf, V(0, 0, 15), C('撕掉外膜 · 检查：螺丝都到位、门能扣紧、箱子不晃', 'Peel the outer film · check: every screw in, the door latches tight, nothing wobbles'), 'info', 0, -70),
+  left: lab(inner, V(xL - 330, FY, zF + 330), C('门往左开：左侧留约 650 mm', 'The door opens to the left: leave about 650 mm there'), 'warn', 0, -40)
+};
+const DM = {
+  // step 1 (panel-local)
+  e15u: dimL(PL.g, V(0, -32, TS), V(15, -32, TS), '15', V(0, 5, 0)),
+  e15v: dimL(PL.g, V(-50, 0, TS), V(-50, 15, TS), '15', V(5, 0, 0)),
+  pitU: dimL(PL.g, V(15, -32, TS), V(D / 4 + 7.5, -32, TS), '167.5', V(0, 5, 0)),
+  pitV: dimL(PL.g, V(-50, 15, TS), V(-50, F / 4 + 7.5, TS), '162.5', V(5, 0, 0)),
+  b2u: dimL(PB.g, V(0, 95, TS + 1), V(113, 95, TS + 1), '113', V(0, 5, 0)),
+  b2v: dimL(PB.g, V(113, 0, TS + 1), V(113, 95, TS + 1), '95', V(5, 0, 0)),
+  b3u: dimL(PT.g, V(WO - 103, D + 3 - 113, TS + 1), V(WO, D + 3 - 113, TS + 1), '103', V(0, 5, 0)),
+  b3v: dimL(PT.g, V(WO - 103, D + 3 - 113, TS + 1), V(WO - 103, D + 3, TS + 1), '113', V(5, 0, 0)),
+  // step 2 (ring)
+  l640B: dimL(B_bf, lp(B_bf, xL, FY, zF + 40), lp(B_bf, xR, FY, zF + 40), C('B 640', 'B 640'), V(0, 0, 8)),
+  l640C: dimL(C_br, lp(C_br, xR + 60, FY, zB + 30), lp(C_br, xR + 60, FY, zF - 30), C('C 640', 'C 640'), V(8, 0, 0)),
+  m15: dimL(B_bf, lp(B_bf, xL, FY + 46, zF + 2), lp(B_bf, xL + 15, FY + 46, zF + 2), '15', V(0, 3, 0)),
+  m22: dimL(B_bf, lp(B_bf, xL - 10, FY, zF + 2), lp(B_bf, xL - 10, FY + 22, zF + 2), '22', V(3, 0, 0)),
+  m32: dimL(B_bf, lp(B_bf, xL - 24, FY, zF + 2), lp(B_bf, xL - 24, FY + 32, zF + 2), '32', V(3, 0, 0)),
+  o700: dimL(inner, V(xR + 80, FY, zB), V(xR + 80, FY, zF), C('外形 700', 'Outside 700'), V(8, 0, 0)),
+  o640: dimL(inner, V(xL, FY, zF + 80), V(xR, FY, zF + 80), C('外形 640', 'Outside 640'), V(0, 0, 8)),
+  da: dimL(inner, V(xL, FY + 41, zF), V(xR, FY + 41, zB), 'a', null, M.diag),
+  db: dimL(inner, V(xR, FY + 41, zF), V(xL, FY + 41, zB), 'b', null, M.diag),
+  // step 3 (underside, ring-local)
+  u8: dimL(B_bf, lp(B_bf, xL, FY - 1, zF + 14), lp(B_bf, xL + 8, FY - 1, zF + 14), '8', V(0, 0, 3)),
+  u22: dimL(B_bf, lp(B_bf, xL, FY - 1, zF + 28), lp(B_bf, xL + 22, FY - 1, zF + 28), '22', V(0, 0, 3)),
+  // step 4
+  ta: dimL(inner, V(xL, FY, zF + 1), V(xR, yT, zF + 1), 'a', null, M.diag), tb: dimL(inner, V(xR, FY, zF + 1), V(xL, yT, zF + 1), 'b', null, M.diag),
+  sa: dimL(inner, V(xR + 1, FY, zF), V(xR + 1, yT, zB), 'a', null, M.diag), sb: dimL(inner, V(xR + 1, FY, zB), V(xR + 1, yT, zF), 'b', null, M.diag),
+  pa: dimL(inner, V(xL, yT + 1, zF), V(xR, yT + 1, zB), 'a', null, M.diag), pb: dimL(inner, V(xR, yT + 1, zF), V(xL, yT + 1, zB), 'b', null, M.diag),
+  t22: dimL(B_tf, lp(B_tf, xL - 10, yT, zF + 2), lp(B_tf, xL - 10, yT - 22, zF + 2), '22', V(3, 0, 0)),
+  t32: dimL(B_tf, lp(B_tf, xL - 24, yT, zF + 2), lp(B_tf, xL - 24, yT - 32, zF + 2), '32', V(3, 0, 0)),
+  bs5: dimL(base, lp(base, xR, 5, -100), lp(base, xR + 5, 5, -100), '5', V(0, 0, 6)),
+  bb5: dimL(base, lp(base, 100, 5, zB), lp(base, 100, 5, zB - 5), '5', V(6, 0, 0)),
+  b89: dimL(base, lp(base, xL, 8, zF - 15), lp(base, -W / 2 + 89, 8, zF - 15), '89', V(0, 0, 6)),
+  b98: dimL(base, lp(base, xL + 15, 8, zF), lp(base, xL + 15, 8, zF - 98.75), '98.75', V(6, 0, 0)),
+  // step 7 (door-local)
+  d646: dimL(DG, V(0, FY - 40, 30), V(WO, FY - 40, 30), '646', V(0, 8, 0)),
+  d683: dimL(DG, V(WO + 140, FY, 30), V(WO + 140, FY + HD, 30), '683', V(8, 0, 0)),
+  d12: dimL(stL, lp(stL, -2, FY, 32), lp(stL, -2, FY + 12, 32), '12', V(0, 0, 3)),
+  d15: dimL(stL, lp(stL, -2, FY - 6, 30), lp(stL, -2, FY - 6, 15), '15', V(0, 3, 0)),
+  dda: dimL(DG, V(0, FY, 31), V(WO, FY + HD, 31), 'a', null, M.diag), ddb: dimL(DG, V(WO, FY, 31), V(0, FY + HD, 31), 'b', null, M.diag),
+  // step 8
+  h90: dimL(inner, V(xL - 60, FY, zF + 3), V(xL - 60, HY[0], zF + 3), '90', V(0, 0, 8)),
+  h341: dimL(inner, V(xL - 110, FY, zF + 3), V(xL - 110, HY[1], zF + 3), '341.5', V(0, 0, 8)),
+  h593: dimL(inner, V(xL - 160, FY, zF + 3), V(xL - 160, HY[2], zF + 3), '593', V(0, 0, 8)),
+  l260: dimL(inner, V(xR + 60, FY, zF - 13), V(xR + 60, LY[0], zF - 13), '260', V(0, 0, 8)),
+  l420: dimL(inner, V(xR + 110, FY, zF - 13), V(xR + 110, LY[1], zF - 13), '420', V(0, 0, 8)),
+  // step 9
+  f90: dimL(inner, V(-250, FY + 3, PR_Z + 205), V(-250, FY + 3, zF - 30), C('≥ 90 前脚到前框内侧', '≥ 90 front feet to the frame'), V(8, 0, 0)),
+  gF: dimL(inner, V(-160, FY + 120, PR_Z + 285 + 2.5), V(-160, FY + 120, zF - 30), '≈47', V(0, 8, 0)),
+  gB: dimL(inner, V(-160, FY + 120, PR_Z - 260 - 2.5), V(-160, FY + 120, zB + 30), '≈47', V(0, 8, 0))
+};
+
+/* ================= the timeline ================= */
+const SH = [];
+const shot = (step, dur, cap, cam, run) => SH.push({ step, dur, cap, cam, run: run || (() => {}) });
+const allHoles = Pn => Pn.holes.forEach(hh => { hh.hole.visible = true; });
+const bigDone = Pn => Pn.bigs.forEach(b => { b.ring.visible = true; });
+
+// ---------- step 1: drill the panels ----------
+shot(1, 6, C('先钻好 5 块阳光板。商家只切板，不让他们钻孔。印字的保护膜面是外侧（防紫外线面），朝上放，在膜上写板号和「外」。', 'Drill all five sheets first; the supplier only cuts them. The printed film marks the outside (UV side): lay it face up and write the panel number and "OUT" on it.'),
+  [0, 18, 40, 0, 58, 1500], (k, c) => {
+    show(board); setPose(PL, atBench(PL)); PL.filmFull.visible = true;
+    PL.g.position.y += 260 * (1 - ease(seg(k, 0, 0.35)));
+    lbl(c, k, LB.p1, LB.out, LB.chan);
+  });
+shot(1, 8, C('在外侧膜上划孔：孔心距边 15 mm，每边 5 孔、四角共用，共 16 孔。孔距（横 / 竖）：P1 167.5 / 162.5 · P2 154 / 162.5 · P3 154 / 168.25 · P4 154 / 163.25。', 'Mark the holes on the outer film: centres 15 mm from the edge, 5 per edge with shared corners, 16 in all. Pitch (across / up): P1 167.5 / 162.5 · P2 154 / 162.5 · P3 154 / 168.25 · P4 154 / 163.25.'),
+  [-200, 18, 230, 0, 60, 950], (k, c) => {
+    if (c.cur) PL.drillOrder.forEach((hh, i) => { if (stag(seg(k, 0, 0.6), i, 16) > 0) hh.cross.visible = true; });
+    on(c, k, 0.3, 1, DM.e15u, DM.e15v, DM.pitU, DM.pitV, LB.hole16);
+  });
+shot(1, 9, C('板下垫废木板、用 F 夹压紧，Ø6 钻头低速、轻压、带膜钻。压紧才不会让薄壁崩裂。', 'Clamp the sheet on scrap board and drill Ø6 at low speed with light pressure, film on. Clamping stops the thin walls cracking.'),
+  [0, 18, 60, 20, 52, 1500], (k, c) => {
+    if (c.cur) show(...clamps);
+    drillHoles(PL, c, seg(k, 0.08, 1), PL.drillOrder);
+    lbl(c, k, LB.d6, LB.clamp);
+  });
+shot(1, 6, C('后板 P2 同样钻 16 个 Ø6 孔（孔距 154 / 162.5）。', 'Back panel P2: the same 16 × Ø6 holes (pitch 154 / 162.5).'),
+  [0, 18, 40, 0, 58, 1500], (k, c) => {
+    setPose(PL, atBench(PL), atOver(PL), ease(seg(k, 0, 0.35)));
+    setPose(PB, bench(PB, 0, 0, 18, 260), atBench(PB), ease(seg(k, 0.2, 0.45))); PB.filmFull.visible = true;
+    if (c.cur) show(...clamps);
+    drillHoles(PB, c, seg(k, 0.45, 1), PB.drillOrder);
+    lbl(c, k, LB.p2);
+  });
+shot(1, 8, C('划 Ø50 过线孔：从外侧看距左 113、距下 95。先钻 Ø6 中心孔定位，再用 Ø50 开孔器开孔。', 'Mark the Ø50 cable hole: 113 from the left and 95 from the bottom, seen from outside. Drill a Ø6 centre hole first, then use the Ø50 hole cutter.'),
+  [-150, 18, 180, 12, 45, 1150], (k, c) => {
+    if (c.cur) show(...clamps);
+    const b = PB.bigs[0];
+    on(c, k, 0, 0.45, b.mk, b.center, DM.b2u, DM.b2v); on(c, k, 0, 0.7, LB.big2); on(c, k, 0.3, 1, LB.pilot6);
+    if (c.cur) useDrill(PB.g, b.p, V(0, 0, -1), 7, seg(k, 0.3, 0.5), { d: 6 });
+    if (c.cur) useDrill(PB.g, b.p, V(0, 0, -1), 6, seg(k, 0.52, 0.88), { d: 6, saw: true });
+    if (k < 0.86) b.plug.visible = true;
+    else if (c.cur && k < 0.98) { b.plug.visible = true; b.plug.position.z = TS / 2 - 600 * (k - 0.86) * (k - 0.86) * 40; }
+    if (k > 0.8) b.ring.visible = true;
+  });
+shot(1, 8, C('顶板 P3：孔道前后向，16 个 Ø6 孔（孔距 154 / 168.25）；Ø50 孔距右 103、距后边 113。', 'Top panel P3: channels front to back, 16 × Ø6 (pitch 154 / 168.25); Ø50 hole 103 from the right and 113 from the rear edge.'),
+  [120, 18, -140, 0, 55, 1400], (k, c) => {
+    setPose(PB, atBench(PB), atOver(PB), ease(seg(k, 0, 0.3)));
+    setPose(PT, bench(PT, 0, 0, 18, 260), atBench(PT), ease(seg(k, 0.15, 0.38))); PT.filmFull.visible = true;
+    if (c.cur) show(...clamps);
+    drillHoles(PT, c, seg(k, 0.38, 0.72), PT.drillOrder);
+    const b = PT.bigs[0];
+    on(c, k, 0.38, 0.85, b.mk, DM.b3u, DM.b3v, LB.big3); lbl(c, k, LB.p3);
+    if (c.cur) useDrill(PT.g, b.p, V(0, 0, -1), 6, seg(k, 0.74, 0.97), { d: 6, saw: true });
+    if (k < 0.95) b.plug.visible = true;
+    if (k > 0.92) b.ring.visible = true;
+  });
+shot(1, 6, C('门板 P4 和另一块侧板同样各钻 16 个孔。门板的拉手孔等拿到拉手再开。', 'Drill the door panel P4 and the other side panel the same way, 16 holes each. Drill the door handle holes once you have the handle.'),
+  [0, 0, 0, 0, 70, 4300], (k, c) => {
+    if (k > 0.3) hide(board);
+    setPose(PT, atBench(PT), atOver(PT), ease(seg(k, 0, 0.35)));
+    setPose(PR, bench(PR, OVER.R[0], OVER.R[1], 0.5, 400), atOver(PR), ease(seg(k, 0.2, 0.55))); PR.filmFull.visible = true; allHoles(PR);
+    setPose(PD, bench(PD, OVER.D[0], OVER.D[1], 0.5, 400), atOver(PD), ease(seg(k, 0.3, 0.65))); PD.filmFull.visible = true; allHoles(PD);
+    on(c, k, 0.5, 1, LB.ovL, LB.ovR, LB.ovB, LB.ovT, LB.ovD);
+  });
+shot(1, 6, C('（可选）孔道在两条切边上是敞开的：贴铝箔胶带封住，挡灰挡虫。侧板、后板、门板贴上下边，顶板贴前后边。', '(Optional) The channels are open along two cut edges: tape them with aluminium foil tape to keep dust and insects out. Top and bottom edges of the side, back and door panels; front and back edges of the top.'),
+  [0, 0, 0, 0, 70, 4300], (k, c) => {
+    PANELS.forEach((Pn, i) => Pn.tape.forEach(t => { const e = stag(k, i, 5, 1.5); if (e > 0) { t.visible = true; t.scale.x = Math.max(0.001, ease(e)); } }));
+    lbl(c, k, LB.tape);
+  });
+
+// ---------- step 2: bottom frame ----------
+shot(2, 6, C('两根 B（640）放前后，两根 C（640）夹在中间，都立放（40 高）。外形应为 640 × 700。底框先不要装到底板上。', 'Two B (640) front and back, two C (640) between them, all on edge (40 high). The outside should measure 640 × 700. Do not fix it to the base yet.'),
+  [0, 20, 60, 35, 34, 2000], (k, c) => {
+    PANELS.forEach(Pn => hide(Pn.g)); hide(board);
+    setFlip(0, -25);
+    const e = 1 - ease(seg(k, 0, 0.55));
+    off(B_bf, 0, 0, 120 + 400 * e); off(B_bb, 0, 0, -120 - 400 * e); off(C_bl, -400 * e, 0, 0); off(C_br, 400 * e, 0, 0);
+    hi(c, ...RING_B);
+    on(c, k, 0.5, 1, LB.B, LB.C, LB.onEdge, DM.l640B, DM.l640C);
+  });
+shot(2, 8, C('每个角在 B 外侧画 2 个点：对准 C 端面的中线（离侧面 15 mm），高度离底面 22 和 32 mm。', 'At each corner mark two points on the outside of B: on the centre line of C\'s end (15 mm from the side), 22 and 32 mm up from the bottom.'),
+  [-290, 22, 470, 22, 16, 480], (k, c) => {
+    if (c.cur) BC_b.forEach(b => show(b.mk));
+    on(c, k, 0.15, 1, DM.m15, DM.m22, DM.m32, LB.mark2);
+  });
+shot(2, 8, C('先不涂胶，把 B 和 C 干拼对齐，Ø3 钻头穿过 B 再钻进 C 约 25 mm（共 55 mm 深）。4 个角都这样钻。', 'No glue yet: dry-fit B against C, then drill Ø3 through B and about 25 mm into C (55 mm deep). Do all four corners.'),
+  [-290, 22, 350, 32, 20, 600], (k, c) => {
+    const e = ease(seg(k, 0, 0.25)); off(B_bf, 0, 0, 120 * (1 - e)); off(B_bb, 0, 0, -120 * (1 - e));
+    const front = BC_b.filter(b => b.ci === 0);
+    front.forEach((b, i) => { const kk = stag(seg(k, 0.28, 0.8), i, 2, 1.1); if (c.cur) { if (kk < 0.72) show(b.mk); useDrill(b.Bp, b.p, b.d, 55, kk, { d: 3 }); } if (kk > 0.6) show(b.hole); });
+    BC_b.forEach(b => { if (b.ci > 0 && k > 0.85) show(b.hole); });
+    lbl(c, k, LB.dry);
+  });
+shot(2, 9, C('拉开接缝，在 C 的端面涂白乳胶（4 个角都涂满）。胶只用在木头接木头的地方。', 'Pull the joints apart and spread PVA over the end of each C (all four corners). Glue only goes on wood-to-wood joints.'),
+  [-295, 25, 330, -12, 14, 520], (k, c) => {
+    const e = ease(seg(k, 0, 0.2)); off(B_bf, 0, 130 * e, 110 * e); off(B_bb, 0, 130 * e, -110 * e);
+    GL_b.forEach((gl, i) => { const kk = i === 0 ? seg(k, 0.2, 0.75) : seg(k, 0.6, 0.95); spread(gl, kk); if (i === 0 && c.cur) useBottle(gl, kk); });
+    on(c, k, 0.2, 1, LB.glueC);
+  });
+shot(2, 9, C('合上对齐，每个角打 2 颗 4×60 沉头螺丝，螺丝头拧到略低于木面。挤出来的胶用湿布擦掉。', 'Close the joints, line them up and drive two 4×60 countersunk screws per corner, heads just below the surface. Wipe off any squeezed-out glue.'),
+  [-290, 22, 350, 30, 18, 520], (k, c) => {
+    const e = 1 - ease(seg(k, 0, 0.2)); off(B_bf, 0, 130 * e, 110 * e); off(B_bb, 0, 130 * e, -110 * e);
+    BC_b.forEach((b, i) => drive(b.s, b.ci === 0 ? stag(seg(k, 0.22, 0.75), i, 2, 1.2) : seg(k, 0.7, 0.95)));
+    lbl(c, k, LB.screw2); on(c, k, 0.6, 1, LB.wipe);
+  });
+shot(2, 6, C('用卷尺量两条对角线 a、b，相差不超过 2 mm 才是方的；差得多就推长的那条对角再量。等胶初固约 30 分钟。', 'Measure both diagonals a and b: within 2 mm means square; if not, push along the longer one and measure again. Let the glue grab for about 30 minutes.'),
+  [0, 20, 0, 20, 66, 1800], (k, c) => {
+    on(c, k, 0.1, 1, DM.da, DM.db, DM.o640, DM.o700, LB.diag2, LB.notBase);
+  });
+
+// ---------- step 3: posts ----------
+shot(3, 6, C('把底框架在两条垫木上，让底面悬空：立柱的螺丝要从下往上打。', 'Set the bottom frame on two battens so its underside is clear: the post screws go in from below.'),
+  [0, 60, 0, 35, 24, 2000], (k, c) => {
+    const a = ease(seg(k, 0, 0.35)), b = ease(seg(k, 0.3, 0.7)), d = ease(seg(k, 0.65, 1));
+    setFlip(0, -25 + 95 * a - 55 * d);
+    battens.forEach((bt, i) => off(bt, (i ? 1 : -1) * 600 * (1 - b), 0, 0));
+    on(c, k, 0.6, 1, LB.battens);
+  });
+shot(3, 7, C('在立柱落脚处（或立柱端面）涂白乳胶。4 个角都涂。', 'Spread PVA where each post will stand (or on the post end). All four corners.'),
+  [0, 120, 80, 35, 42, 1500], (k, c) => {
+    POSTS.forEach(pp => off(pp, 0, 260, 0));
+    PG_b.forEach((gl, i) => { const kk = i === 0 ? seg(k, 0.1, 0.7) : seg(k, 0.55, 0.95); spread(gl, kk); if (i === 0 && c.cur) useBottle(gl, kk); });
+    hi(c, ...POSTS); on(c, k, 0.15, 1, LB.glueP);
+  });
+shot(3, 6, C('4 根立柱立在四角：30 那面朝前后，40 那面朝左右，外侧和底框外沿齐平，用 F 夹夹住。', 'Stand the four posts on the corners: 30 mm faces front and back, 40 mm faces left and right, outer faces flush with the frame. Clamp them.'),
+  [0, 250, 0, 35, 30, 2100], (k, c) => {
+    const e = ease(seg(k, 0, 0.6)); POSTS.forEach((pp, i) => off(pp, 0, 260 * (1 - stag(e, i, 4, 2)), 0));
+    hi(c, ...POSTS); on(c, k, 0.4, 1, LB.orient);
+  });
+shot(3, 9, C('从底框下面钻 Ø3 引孔：每根立柱 2 个，斜对角——一个离侧面 8、离前面 22，另一个离侧面 22、离前面 8（后面的立柱从后面量）。穿过 40 mm 框梁，再进立柱约 20 mm。', 'From underneath drill two Ø3 pilots per post, diagonally apart: one 8 mm from the side and 22 from the front, the other 22 and 8 (measure the back posts from the back). Through the 40 mm rail and about 20 mm into the post.'),
+  [-300, 40, 330, 55, -24, 640], (k, c) => {
+    if (c.cur) PS_b.forEach(s => show(s.mk));
+    on(c, k, 0.05, 1, LB.under3, LB.under3b);
+    PS_b.filter(s => s.ci === 0).forEach((s, i) => { if (c.cur) useDrill(s.Bp, s.p, s.d, 60, stag(seg(k, 0.35, 0.95), i, 2, 1.1), { d: 3 }); });
+    on(c, k, 0.35, 1, LB.depth3);
+  });
+shot(3, 7, C('每根立柱打 2 颗 4×60，螺丝头拧到低于底面，这样底框才能平放在底板上。', 'Drive two 4×60 per post, heads below the bottom face so the frame sits flat on the base.'),
+  [0, 40, 60, 30, -42, 1700], (k, c) => {
+    PS_b.forEach((s, i) => drive(s.s, stag(k, i, 8, 2)));
+    lbl(c, k, LB.screw3);
+  });
+shot(3, 6, C('只有下端固定时立柱会晃：装顶框时请人扶，或临时钉一根斜撑。用直角尺检查立柱垂直；可选：内侧加 L 角码。', 'With only the bottoms fixed the posts wobble: get a helper or tack on a temporary diagonal brace while you fit the top. Check the posts are square; optional: L brackets inside.'),
+  [0, 330, 0, 35, 18, 2700], (k, c) => {
+    if (c.cur && k < 0.55) POSTS.forEach((pp, i) => { const a = 0.025 * Math.sin(c.T * 7 + i) * (1 - seg(k, 0.35, 0.55)); pp.rotation.z = a; pp.position.x += -a * P / 2; });
+    off(brace, 0, 0, 0); brace.position.x -= 200 * (1 - ease(seg(k, 0.5, 0.8)));
+    lbl(c, k, LB.wobble, LB.square3);
+  });
+
+// ---------- step 4: top frame and base ----------
+shot(4, 9, C('照第 2 步拼好顶框：干拼钻孔 → C 端面涂胶 → 每角 2 颗 4×60。高度从顶面量 22、32 mm。等胶初固。', 'Build the top frame as in step 2: dry-fit and drill → glue the ends of C → two 4×60 per corner, measured 22 and 32 mm from the top face. Let the glue grab.'),
+  [-60, 910, 100, 30, 28, 1850], (k, c) => {
+    const drop = 260 + 500 * (1 - ease(seg(k, 0, 0.25)));
+    const gap = 60 * (1 - ease(seg(k, 0.55, 0.7)));
+    ringPose(true, gap, drop);
+    GL_t.forEach(gl => spread(gl, seg(k, 0.28, 0.52)));
+    BC_t.forEach((b, i) => drive(b.s, stag(seg(k, 0.7, 1), i, 8, 2)));
+    hi(c, ...RING_T); on(c, k, 0.5, 1, DM.t22, DM.t32, LB.top41);
+  });
+shot(4, 6, C('在 4 根立柱的顶端涂白乳胶。', 'Spread PVA on the tops of the four posts.'),
+  [0, 500, 60, 35, 45, 1900], (k, c) => {
+    ringPose(true, 0, 260);
+    PG_t.forEach((gl, i) => { const kk = i === 0 ? seg(k, 0.05, 0.6) : seg(k, 0.45, 0.95); spread(gl, kk); if (i === 0 && c.cur) useBottle(gl, kk); });
+    on(c, k, 0.1, 1, LB.glueTop);
+  });
+shot(4, 5, C('顶框压到立柱上，外沿对齐。', 'Set the top frame on the posts, edges flush.'),
+  [0, 400, 0, 35, 30, 2300], (k, c) => {
+    ringPose(true, 0, 260 * (1 - ease(seg(k, 0, 0.7))));
+    hi(c, ...RING_T); on(c, k, 0.6, 1, LB.flushT);
+  });
+shot(4, 9, C('从上往下钻 Ø3 引孔，每根立柱 2 颗 4×60（位置同第 3 步：8 / 22 和 22 / 8），螺丝头低于顶面。装好后拆掉临时斜撑。', 'From above drill Ø3 into each post and drive two 4×60 (positions as step 3: 8 / 22 and 22 / 8), heads below the top face. Then remove the temporary brace.'),
+  [-300, 720, 330, 35, 48, 600], (k, c) => {
+    if (c.cur && k < 0.5) PS_t.forEach(s => show(s.mk));
+    PS_t.filter(s => s.ci === 0).forEach((s, i) => { if (c.cur) useDrill(s.Bp, s.p, s.d, 60, stag(seg(k, 0.05, 0.5), i, 2, 1.1), { d: 3 }); });
+    PS_t.forEach((s, i) => drive(s.s, s.ci === 0 ? stag(seg(k, 0.5, 0.8), i, 2, 1.2) : seg(k, 0.75, 0.98)));
+    if (k > 0.98) hide(brace);
+    lbl(c, k, LB.top44);
+  });
+shot(4, 6, C('量前面、侧面、顶面的对角线，都要在 2 mm 以内。', 'Check the diagonals on the front, side and top: all within 2 mm.'),
+  [0, 380, 0, 40, 26, 2300], (k, c) => {
+    hide(brace);
+    on(c, k, 0, 0.4, DM.ta, DM.tb); on(c, k, 0.3, 0.7, DM.sa, DM.sb); on(c, k, 0.6, 1, DM.pa, DM.pb); lbl(c, k, LB.diag4);
+  });
+shot(4, 7, C('把整个框架倒过来，顶框着地。', 'Turn the whole frame upside down, top frame on the floor.'),
+  [0, 420, 0, 40, 18, 2600], (k, c) => {
+    const b = ease(seg(k, 0, 0.2));
+    battens.forEach((bt, i) => off(bt, (i ? 1 : -1) * 600 * b, 0, 0)); if (k > 0.2) hide(...battens);
+    const e = ease(seg(k, 0.2, 1));
+    setFlip(Math.PI * e, lerp(15, -25, e) + 260 * Math.sin(Math.PI * e));
+    on(c, k, 0.85, 1, LB.flip);
+  });
+shot(4, 7, C('底板也翻过来盖在底框上：前面齐平，左、右、后各多出 5 mm。用铅笔沿框架内外描出木方的位置。', 'Lay the base on the bottom frame, also upside down: flush at the front, 5 mm over at the left, right and back. Pencil round the strips, inside and out.'),
+  [0, 690, 80, 30, 42, 1900], (k, c) => {
+    off(base, 0, -320 * (1 - ease(seg(k, 0, 0.45))), 0);
+    on(c, k, 0.45, 1, DM.bs5, DM.bb5, LB.baseOn); on(c, k, 0.65, 1, pencil, LB.pencil);
+  });
+shot(4, 10, C('在木方中线上钻 Ø3 引孔，用 4×40 沉头螺丝固定，每边 4 颗，离角至少 80 mm（避开立柱螺丝）。底板不涂胶。', 'Drill Ø3 on the strip centre lines and drive 4×40 countersunk screws, four per side, at least 80 mm from the corners (clear of the post screws). No glue on the base.'),
+  [60, 690, 120, 20, 55, 1550], (k, c) => {
+    if (c.cur) { show(pencil); if (k < 0.75) BS.forEach(s => show(s.mk)); }
+    const first = BS[0]; if (c.cur) useDrill(base, first.p, V(0, 1, 0), 40, seg(k, 0.1, 0.4), { d: 3 });
+    BS.forEach((s, i) => drive(s.s, stag(seg(k, 0.4, 1), i, 16, 3)));
+    on(c, k, 0, 1, LB.base48, DM.b89, DM.b98); on(c, k, 0.3, 1, LB.noglueBase);
+  });
+shot(4, 5, C('（可选）趁倒着，在底板四角贴橡胶脚垫。', '(Optional) While it is upside down, stick rubber feet under the base corners.'),
+  [0, 690, 60, 30, 45, 1800], (k, c) => {
+    FEET.forEach((f, i) => { const e = stag(k, i, 4, 2); if (e > 0) { f.visible = true; f.position.y -= 200 * (1 - ease(e)); } });
+    on(c, k, 0.3, 1, LB.feet);
+  });
+shot(4, 6, C('整个翻正，框架完成。', 'Turn it the right way up. The frame is done.'),
+  [0, 380, 0, 40, 22, 2500], (k, c) => {
+    const e = ease(k); setFlip(Math.PI * (1 - e), lerp(-25, 0, e) + 260 * Math.sin(Math.PI * e));
+  });
+
+// ---------- step 5: side and back panels ----------
+shot(5, 7, C('撕掉侧板朝内那面的保护膜；外面的膜沿四边揭开约 3 cm（不然会被垫圈压住，以后撕不掉）。', 'Peel the inner film off a side panel, and peel the outer film back about 3 cm round the edges (or the washers trap it).'),
+  [-460, 365, 0, -65, 14, 2200], (k, c) => {
+    panelIn(PL, 0); if (k < 0.5) { PL.filmFull.visible = true; PL.filmIn.visible = false; }
+    on(c, k, 0.1, 1, LB.film);
+  });
+shot(5, 7, C('板立在底板多出来的 5 mm 边上，孔道竖向，前沿和立柱前面齐平，用纸胶带临时固定。阳光板不涂胶！', 'Stand the panel on the 5 mm of base that sticks out, channels vertical, front edge flush with the post fronts; tape it in place. No glue on the panels!'),
+  [-320, 365, 0, -62, 14, 2000], (k, c) => {
+    panelIn(PL, seg(k, 0, 0.55));
+    on(c, k, 0.5, 1, LB.sit, LB.front); on(c, k, 0.3, 1, LB.noglue);
+  });
+shot(5, 9, C('透过板上每个 Ø6 孔，用 Ø3 钻头给木头钻引孔，进木头约 10 mm（钻头上贴胶带做深度记号）。这样螺丝一定打在木头上。', 'Through each Ø6 hole drill a Ø3 pilot about 10 mm into the wood (tape on the bit as a depth mark), so every screw is sure to hit wood.'),
+  [-320, 365, 0, -62, 14, 2000], (k, c) => {
+    pilots(PL, c, seg(k, 0.05, 1), HINGE_HOLE);
+    lbl(c, k, LB.pilot5);
+  });
+shot(5, 10, C('装 4×12 盘头自攻螺丝 + M6 加大垫圈（4 mm 板用 4×14）：先四角，再每条边从中间往两端。拧到垫圈刚贴紧就停，再回 1/4 圈，给板材热胀留余量。', 'Fit 4×12 pan-head screws with M6 large washers (4×14 for 4 mm sheet): corners first, then each edge from the middle outward. Stop as soon as the washer seats and back off a quarter turn so the panel can expand.'),
+  [-320, 365, 0, -60, 14, 2000], (k, c) => {
+    panelScrews(PL, seg(k, 0.03, 1), HINGE_HOLE);
+    on(c, k, 0, 0.6, LB.screw5, LB.order5); on(c, k, 0.5, 1, LB.torque);
+  });
+shot(5, 6, C('左侧板前沿中间那个孔（离底约 340 mm）先不装螺丝：第 8 步中间的合页会压住它。', 'Leave the middle hole on the front edge of the left panel (about 340 mm up) empty: the middle hinge covers it in step 8.'),
+  [-323, 365, 330, -58, 8, 620], (k, c) => {
+    if (c.cur) { show(HINGE_HOLE.pilot); HINGE_HOLE.pilot.userData.warn = true; }
+    lbl(c, k, LB.skip);
+  });
+shot(5, 9, C('右侧板同样：撕膜 → 立在底板边上对齐 → 透过孔钻 Ø3 引孔 → 4×12 + 大垫圈。', 'Right panel the same: film → stand it on the base edge and line it up → Ø3 pilots through the holes → 4×12 + large washers.'),
+  [320, 365, 0, 62, 14, 2000], (k, c) => {
+    panelIn(PR, seg(k, 0, 0.25));
+    pilots(PR, c, seg(k, 0.25, 0.6)); panelScrews(PR, seg(k, 0.6, 1));
+    on(c, k, 0.1, 1, LB.pr);
+  });
+shot(5, 9, C('最后装后板：两边盖住侧板的后沿，同样钻引孔、装螺丝。Ø50 过线孔在右下（靠 A1 电源口那边）。', 'Fit the back panel last, covering the rear edges of the side panels; pilots and screws the same way. The Ø50 cable hole is at the lower right, by the A1 power socket.'),
+  [0, 365, -350, 155, 14, 2000], (k, c) => {
+    panelIn(PB, seg(k, 0, 0.25));
+    pilots(PB, c, seg(k, 0.25, 0.6)); panelScrews(PB, seg(k, 0.6, 1));
+    on(c, k, 0.1, 1, LB.pb, LB.pbBig);
+  });
+
+// ---------- step 6: top panel ----------
+shot(6, 7, C('顶板：撕掉内膜，孔道前后向，Ø50 孔在右后角。前沿与框架前面齐平，盖住侧板和后板的上沿，用纸胶带临时固定。', 'Top panel: peel the inner film; channels front to back, Ø50 hole at the back right. Front edge flush with the frame front, covering the top edges of the side and back panels; tape it in place.'),
+  [0, 600, 0, 30, 50, 2200], (k, c) => {
+    panelIn(PT, seg(k, 0, 0.5), 420);
+    on(c, k, 0.4, 1, LB.pt, LB.ptBig);
+  });
+shot(6, 8, C('外膜揭边，透过孔钻 Ø3 引孔约 10 mm，装 4×12 盘头 + 大垫圈，顺序同侧板。', 'Peel the outer film back at the edges, drill Ø3 pilots about 10 mm through the holes and fit 4×12 pan-heads with large washers, same order as the sides.'),
+  [0, 600, 0, 30, 50, 2200], (k, c) => {
+    pilots(PT, c, seg(k, 0, 0.45)); panelScrews(PT, seg(k, 0.45, 1));
+    lbl(c, k, LB.pt2);
+  });
+shot(6, 7, C('（可选）转角缝和板与底板之间的缝打一道中性透明硅酮胶，只补缝、不受力。不要用酸性玻璃胶，会腐蚀 PC 板。', '(Optional) Run neutral-cure clear silicone along the corner gaps and where the panels meet the base. It only seals, it carries no load. Do not use acid-cure silicone: it attacks PC.'),
+  [0, 360, -100, 140, 18, 2200], (k, c) => {
+    SIL.forEach((s, i) => grow(s, stag(k, i, SIL.length, 1.6)));
+    on(c, k, 0.2, 1, LB.sil); on(c, k, 0.5, 1, LB.noAcid);
+  });
+
+// ---------- step 7: door ----------
+const DOOR_OFF = 560;
+shot(7, 7, C('门框：两根竖梃 D（683）放左右，两根横档 E（566）夹在上下两端之间，40 那面朝前。外形应为 646 × 683。', 'Door frame: two stiles D (683) left and right, two rails E (566) between their ends, 40 mm faces to the front. It should measure 646 × 683.'),
+  [0, 365, 940, 22, 12, 2000], (k, c) => {
+    DG.position.z += DOOR_OFF;
+    const e = 1 - ease(seg(k, 0, 0.5));
+    off(stL, -100 - 300 * e); off(stR, 100 + 300 * e); off(rlB, 0, -200 * e); off(rlT, 0, 200 * e);
+    hi(c, stL, stR, rlB, rlT); on(c, k, 0.45, 1, LB.dSt, LB.dRl, DM.d646, DM.d683);
+  });
+shot(7, 8, C('在竖梃外侧面的中线上（离正面 15 mm）划点，离横档上下边各 12 mm，每角 2 个。', 'Mark two points per corner on the outer edge of each stile: on its centre line (15 mm from the front), 12 mm in from the rail\'s edges.'),
+  [-423, 50, 930, -58, 16, 480], (k, c) => {
+    if (c.cur) DS.forEach(d => show(d.mk));
+    on(c, k, 0.1, 1, DM.d12, DM.d15, LB.mark7);
+  });
+shot(7, 8, C('干拼对齐（先不涂胶），Ø3 钻头穿过竖梃 40 mm，再进横档约 20 mm。4 个角都钻。', 'Dry-fit (no glue yet) and drill Ø3 through the 40 mm stile and about 20 mm into the rail. All four corners.'),
+  [-323, 50, 930, -48, 18, 600], (k, c) => {
+    const e = ease(seg(k, 0, 0.25)); off(stL, -100 * (1 - e)); off(stR, 100 * (1 - e));
+    DS.filter(d => d.si === 0 && d.y < 100).forEach((d, i) => { const kk = stag(seg(k, 0.28, 0.85), i, 2, 1.1); if (c.cur) { if (kk < 0.72) show(d.mk); useDrill(d.st, d.p, d.d, 60, kk, { d: 3 }); } });
+    lbl(c, k, LB.dry7);
+  });
+shot(7, 8, C('拉开，在横档两端涂白乳胶（4 处）。', 'Pull them apart and spread PVA on both ends of each rail (4 places).'),
+  [-285, 45, 928, -80, 12, 540], (k, c) => {
+    const e = ease(seg(k, 0, 0.2)); off(stL, -80 * e, 0, 160 * e); off(stR, 80 * e, 0, 160 * e);
+    DGL.forEach((gl, i) => { const kk = i === 0 ? seg(k, 0.2, 0.75) : seg(k, 0.6, 0.95); spread(gl, kk); if (i === 0 && c.cur) useBottle(gl, kk); });
+    on(c, k, 0.2, 1, LB.glue7);
+  });
+shot(7, 8, C('合上，每角打 2 颗 4×60，螺丝头略低于木面。', 'Close up and drive two 4×60 per corner, heads just below the surface.'),
+  [-323, 50, 930, -48, 18, 650], (k, c) => {
+    const e = 1 - ease(seg(k, 0, 0.2)); off(stL, -80 * e, 0, 160 * e); off(stR, 80 * e, 0, 160 * e);
+    DS.forEach((d, i) => drive(d.s, d.si === 0 && d.y < 100 ? seg(k, 0.25, 0.6) : stag(seg(k, 0.6, 1), i, 8, 2)));
+    lbl(c, k, LB.screw7);
+  });
+shot(7, 6, C('量门框两条对角线，相差 ≤ 2 mm。门板一装上门框就改不了了，所以一定先量好。', 'Measure the door\'s diagonals: within 2 mm. Once the panel is on you cannot correct it, so check now.'),
+  [0, 365, 930, 12, 10, 1900], (k, c) => {
+    on(c, k, 0.1, 1, DM.dda, DM.ddb, LB.diag7);
+  });
+shot(7, 7, C('门板孔道竖向，四边和门框对齐，同样撕内膜、外膜揭边，纸胶带临时固定。门板也不涂胶。', 'Door panel channels vertical, edges flush with the frame. Same film prep; tape it in place. No glue on the door panel either.'),
+  [0, 365, 930, 16, 10, 1900], (k, c) => {
+    panelIn(PD, seg(k, 0, 0.5), 320);
+    on(c, k, 0.4, 1, LB.pd, LB.noglueD);
+  });
+shot(7, 9, C('透过孔钻 Ø3 引孔约 10 mm，装 4×12 盘头 + 大垫圈：先四角，再每边从中间往两端。', 'Drill Ø3 pilots about 10 mm through the holes and fit 4×12 pan-heads with large washers: corners first, then each edge from the middle out.'),
+  [0, 365, 930, 16, 10, 1900], (k, c) => {
+    pilots(PD, c, seg(k, 0, 0.45)); panelScrews(PD, seg(k, 0.45, 1));
+  });
+
+// ---------- step 8: hinges and latches ----------
+shot(8, 7, C('门下面垫木块，让门底和底板上表面齐平；门贴住框前面，左右和侧板外面对齐。', 'Prop the door on blocks so its bottom is level with the top of the base; hold it against the frame front, sides flush with the side panels.'),
+  [0, 365, 300, 30, 14, 2400], (k, c) => {
+    show(...blocks);
+    DG.position.z = DG.userData.home.p.z + DOOR_OFF * (1 - ease(seg(k, 0.1, 0.8)));
+    on(c, k, 0.5, 1, LB.blocks, LB.flushD);
+  });
+shot(8, 8, C('3 个合页，中心离门底 90、341.5、593 mm。一片贴门框左侧面，一片贴左侧板外面（下面是立柱），铰轴在左前角；门能开到约 180°。', 'Three hinges centred 90, 341.5 and 593 mm up. One leaf on the door\'s left edge, the other on the left side panel over the post, pin at the front-left corner; the door opens to about 180°.'),
+  [-323, 365, 353, -52, 12, 1550], (k, c) => {
+    HINGES.forEach((h, i) => { const e = 1 - ease(stag(seg(k, 0, 0.6), i, 3, 1.5)); if (e < 1) { off(h.fixed, -150 * e); off(h.leaf, -150 * e); } });
+    on(c, k, 0.4, 1, DM.h90, DM.h341, DM.h593, LB.hinge);
+  });
+shot(8, 10, C('按合页孔划线：阳光板上先钻 Ø4 过孔，再给木头钻 Ø2.5 引孔，用合页自带的螺丝。中间这个合页正好压住第 5 步留空的孔。', 'Mark through the hinge holes: drill a Ø4 clearance hole in the sheet, then a Ø2.5 pilot in the wood, and use the screws supplied. The middle hinge covers the hole left empty in step 5.'),
+  [-324, 366, 350, -38, 16, 720], (k, c) => {
+    const h = HINGES[1];
+    h.fs.forEach((f, i) => { const kk = stag(seg(k, 0.05, 0.45), i, 2, 1.1); if (c.cur) { if (kk < 0.72) show(f.mk); useDrill(h.fixed, f.p, V(1, 0, 0), 25, kk, { d: 2.5 }); } });
+    HINGES.forEach((hh, j) => [...hh.fs, ...hh.ls].forEach((f, i) => drive(f.s, j === 1 && i < 2 ? stag(seg(k, 0.45, 0.75), i, 2, 1.2) : seg(k, 0.75, 0.98))));
+    on(c, k, 0, 0.6, LB.hingeDrill); on(c, k, 0.5, 1, LB.hingeCover);
+  });
+shot(8, 9, C('2 个搭扣，中心高 260、420 mm。搭扣体装在右侧板外、靠前沿（下面是右前立柱）：同样 Ø4 过孔 + Ø2.5 引孔。', 'Two latches centred 260 and 420 mm up. The latch body goes on the right side panel near the front edge (front-right post behind): Ø4 clearance + Ø2.5 pilot again.'),
+  [323, 360, 345, 35, 16, 1150], (k, c) => {
+    LATCH.forEach((l, i) => { const e = 1 - ease(stag(seg(k, 0, 0.35), i, 2, 1.4)); if (e < 1) off(l.body, 150 * e); });
+    const l0 = LATCH[0];
+    l0.bs.forEach((b, i) => { const kk = stag(seg(k, 0.35, 0.65), i, 2, 1.1); if (c.cur) { if (kk < 0.72) show(b.mk); useDrill(l0.body, b.p, V(-1, 0, 0), 25, kk, { d: 2.5 }); } });
+    LATCH.forEach((l, j) => l.bs.forEach((b, i) => drive(b.s, j === 0 ? stag(seg(k, 0.65, 0.85), i, 2, 1.2) : seg(k, 0.82, 0.98))));
+    on(c, k, 0.2, 1, DM.l260, DM.l420, LB.latch); on(c, k, 0.35, 0.8, LB.latchDrill);
+  });
+shot(8, 8, C('关上门，把挂钩装在门框右侧面，对准搭扣。扣上后门要压紧框；太松就把挂钩往后挪 1–2 mm。', 'Close the door and fit the hooks on its right edge, in line with the latches. Latched, the door should press on the frame; if loose move the hook back 1–2 mm.'),
+  [323, 360, 365, 42, 10, 760], (k, c) => {
+    LATCH.forEach(l => { const e = ease(seg(k, 0, 0.4)); off(l.hook, 0, 0, 80 * (1 - e)); l.hs.forEach(h => drive(h.s, seg(k, 0.45, 0.9))); });
+    on(c, k, 0.3, 1, LB.hook);
+  });
+shot(8, 7, C('（可选）打开门，在前框上贴一圈门封泡棉条，挡灰更好。拉手也是可选的。', '(Optional) Open the door and stick door-seal foam round the front frame; it keeps dust out better. A handle is optional too.'),
+  [0, 365, 300, 25, 14, 2400], (k, c) => {
+    hide(...blocks);
+    DG.rotation.y = -100 * DEG * ease(seg(k, 0, 0.35));
+    FOAM.forEach((f, i) => { const e = stag(seg(k, 0.35, 1), i, 4, 1.5); if (e > 0) { f.visible = true; f.scale.set(i < 2 ? 1 : Math.max(0.001, e), i < 2 ? Math.max(0.001, e) : 1, 1); } });
+    on(c, k, 0.4, 1, LB.foam);
+  });
+shot(8, 6, C('关门、扣上搭扣，开关几次，确认不卡、能扣紧。', 'Close the door, latch it, and open and close it a few times: it must not bind and must latch tight.'),
+  [0, 365, 300, 25, 14, 2400], (k, c) => {
+    const a = k < 0.4 ? 100 * (1 - ease(k / 0.4)) : k < 0.7 ? 60 * Math.sin(Math.PI * (k - 0.4) / 0.3) : 0;
+    DG.rotation.y = -a * DEG;
+    lbl(c, k, LB.swing);
+  });
+
+// ---------- step 9: printer and cables ----------
+shot(9, 6, C('（可选）在后板和顶板的 Ø50 孔里装毛刷过线孔，孔边更整齐。', '(Optional) Fit brush grommets in the Ø50 holes in the back and top panels for a neat edge.'),
+  [100, 400, -200, 148, 30, 2200], (k, c) => {
+    [GR_B, GR_T].forEach((g, i) => { const e = stag(k, i, 2, 1.4); if (e > 0) { g.visible = true; g.scale.setScalar(Math.max(0.001, ease(e))); } });
+    on(c, k, 0.3, 1, LB.gr, LB.grT);
+  });
+shot(9, 8, C('打开门，A1 放进箱内：左右居中，前脚离前框内侧至少 90 mm，后面留出插电源线的空间。', 'Open the door and set the A1 inside: centred left to right, front feet at least 90 mm from the inside of the front frame, room behind for the power cable.'),
+  [0, 300, 200, 22, 30, 2400], (k, c) => {
+    DG.rotation.y = -105 * DEG * ease(seg(k, 0, 0.25));
+    printer.visible = true; printer.position.z += 900 * (1 - ease(seg(k, 0.25, 0.85)));
+    on(c, k, 0.8, 1, DM.f90, LB.centre);
+  });
+shot(9, 7, C('拔下 A1 端的电源插头，电源线从后板过线孔穿进来，再插回 A1。', 'Unplug the power cable at the A1, feed it in through the back-panel hole and plug it back in.'),
+  [180, 160, -330, 150, 22, 1400], (k, c) => {
+    grow(POWER, seg(k, 0.05, 0.9));
+    on(c, k, 0.2, 1, LB.power);
+  });
+shot(9, 8, C('AMS lite 放在箱子右侧桌面上（不放在顶板上），PTFE 管和线缆从顶板过线孔穿进来接到 A1。', 'Stand the AMS lite on the desk to the right (not on the top panel) and bring its PTFE tube and cable in through the top hole to the A1.'),
+  [330, 430, -60, 48, 30, 2800], (k, c) => {
+    off(ams, 500 * (1 - ease(seg(k, 0, 0.35))));
+    grow(PTFE, seg(k, 0.35, 0.95));
+    on(c, k, 0.3, 1, LB.amsL);
+  });
+shot(9, 8, C('手推热床前后走一遍：最前、最后都不能碰到框，前后各约 47 mm 余量。', 'Push the bed through its full travel by hand: it must clear the frame at both ends, about 47 mm each.'),
+  [0, 230, 0, 90, 10, 1900], (k, c) => {
+    const s = Math.sin(k * Math.PI * 2);
+    if (c.cur) printer.userData.bed.position.z = 12.5 + 137.5 * s;
+    on(c, k, 0.1, 0.45, DM.gF); on(c, k, 0.6, 0.95, DM.gB); lbl(c, k, LB.bed);
+  });
+shot(9, 10, C('撕掉外膜。最后检查：螺丝都到位，门能扣紧，箱子不晃。门往左开，左侧留约 650 mm。完成！', 'Peel off the outer film. Final check: every screw in, the door latches tight, nothing wobbles. The door opens to the left: leave about 650 mm there. Done!'),
+  k => [120, 365, 0, 30 + 70 * k, 20, 3000], (k, c) => {
+    PANELS.forEach(Pn => { if (k > 0.1) { Pn.filmIn.visible = false; Pn.filmFull.visible = false; } });
+    DG.rotation.y = -105 * DEG * (1 - ease(seg(k, 0.15, 0.45)));
+    on(c, k, 0.2, 1, LB.final, LB.left);
+  });
+
+// timing
+let tAcc = 0;
+SH.forEach((s, i) => { s.i = i; s.t0 = tAcc; tAcc += s.dur; });
+const TOTAL = tAcc;
+const STEP_T = STEPS.map((_, i) => { const l = SH.filter(s => s.step === i + 1); return { t0: l[0].t0, t1: l[l.length - 1].t0 + l[l.length - 1].dur, shots: l }; });
+
+/* ================= evaluation ================= */
+let Tnow = 0, curShot = SH[0];
+function shotAt(T) { let s = SH[0]; for (const x of SH) { if (x.t0 <= T) s = x; else break; } return s; }
+function evaluate(T) {
+  resetActors(); setFlip(0, 0);
+  LBL.forEach(L => { L.on = false; }); DIMS.forEach(d => { d.on = false; });
+  MARKERS.forEach(m => { m.userData.warn = false; });
+  toolReq = [];
+  const cs = shotAt(T);
+  for (const s of SH) {
+    if (s.t0 > T) break;
+    const k = clamp01((T - s.t0) / s.dur);
+    s.run(k, { cur: s === cs, step: cs.step, T });
+  }
+  scene.updateMatrixWorld(true);
+  placeTools();
+  return cs;
+}
+
+/* ================= camera ================= */
+const cam = { t: new THREE.Vector3(0, 300, 0), az: 0, el: 30, d: 2000 };
+let userCam = false;
+function camSpec(s, T) { const k = clamp01((T - s.t0) / s.dur); return typeof s.cam === 'function' ? s.cam(k) : s.cam; }
+function syncCamFromView() {
+  const o = camera.position.clone().sub(controls.target);
+  cam.t.copy(controls.target); cam.d = o.length(); cam.el = Math.asin(o.y / cam.d) / DEG; cam.az = Math.atan2(o.x, o.z) / DEG;
+}
+function applyCam() {
+  const e = cam.el * DEG, a = cam.az * DEG;
+  camera.position.set(cam.t.x + cam.d * Math.cos(e) * Math.sin(a), cam.t.y + cam.d * Math.sin(e), cam.t.z + cam.d * Math.cos(e) * Math.cos(a));
+  controls.target.copy(cam.t); camera.lookAt(cam.t);
+}
+function fitFactor() { const a = camera.aspect; return a < 1.25 ? Math.min(2.3, 1.25 / a) : 1; }
+function stepCam(dt, instant) {
+  if (userCam) return;
+  const sp = camSpec(curShot, Tnow); const want = { t: V(sp[0], sp[1], sp[2]), az: sp[3], el: sp[4], d: sp[5] * fitFactor() };
+  const r = instant || reduceMotion ? 1 : 1 - Math.exp(-dt * 3);
+  cam.t.lerp(want.t, r);
+  let dA = ((want.az - cam.az + 540) % 360) - 180; cam.az += dA * r;
+  cam.el += (want.el - cam.el) * r;
+  cam.d *= Math.pow(want.d / cam.d, r);
+  applyCam();
+}
+controls.addEventListener('start', () => { userCam = true; $('#camBtn').hidden = false; });
+$('#camBtn').onclick = () => { syncCamFromView(); userCam = false; $('#camBtn').hidden = true; };
+
+/* ================= UI ================= */
+let playing = false, speed = 1, dirty = true, lastStep = 0, lastShot = -1;
+const track = $('#track');
+track.innerHTML = STEP_T.map((s, i) => `<div class="tseg" style="flex:${s.t1 - s.t0}"><i></i><span>${i + 1}</span></div>`).join('');
+const segEls = [...track.children];
+track.setAttribute('aria-valuemax', String(Math.round(TOTAL)));
+$('#stepnav').innerHTML = STEPS.map((_, i) => `<button type="button" data-s="${i + 1}">${i + 1}</button>`).join('');
+$('#stepnav').onclick = e => { const b = e.target.closest('button'); if (b) jumpStep(+b.dataset.s); };
+
+function setT(T) { Tnow = Math.max(0, Math.min(TOTAL, T)); dirty = true; }
+function jumpStep(n) { setT(STEP_T[n - 1].t0 + 0.001); resumeCam(); }
+function jumpShot(i) { setT(SH[i].t0 + 0.001); resumeCam(); }
+function resumeCam() { if (userCam) { syncCamFromView(); userCam = false; $('#camBtn').hidden = true; } }
+function setPlaying(p) {
+  playing = p;
+  $('#playIcon').innerHTML = p ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
+  if (p) { if (Tnow >= TOTAL - 0.01) setT(0); resumeCam(); }
+}
+$('#bPlay').onclick = () => setPlaying(!playing);
+$('#bNext').onclick = () => { const s = curShot.step; if (s < 9) jumpStep(s + 1); };
+$('#bPrev').onclick = () => { const s = curShot.step; const st = STEP_T[s - 1]; if (Tnow - st.t0 > 1.5 || s === 1) jumpStep(s); else jumpStep(s - 1); };
+$('#speed').onchange = e => { speed = +e.target.value; };
+$('#showLabels').onchange = e => { labelsEl.hidden = !e.target.checked; };
+let autoPause = true; $('#autoPause').onchange = e => { autoPause = e.target.checked; };
+
+// scrubbing
+let drag = false;
+function tFromX(x) {
+  for (let i = 0; i < segEls.length; i++) {
+    const sr = segEls[i].getBoundingClientRect();
+    if (x <= sr.right + 1.5 || i === segEls.length - 1) return STEP_T[i].t0 + clamp01((x - sr.left) / sr.width) * (STEP_T[i].t1 - STEP_T[i].t0);
+  }
+  return 0;
+}
+track.addEventListener('pointerdown', e => { drag = true; track.setPointerCapture(e.pointerId); setT(tFromX(e.clientX)); resumeCam(); });
+track.addEventListener('pointermove', e => { if (drag) setT(tFromX(e.clientX)); });
+track.addEventListener('pointerup', () => { drag = false; });
+track.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); setT(Tnow + 2); } else if (e.key === 'ArrowLeft') { e.preventDefault(); setT(Tnow - 2); }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,select,textarea')) return;
+  if (e.key === ' ' && e.target !== track) { e.preventDefault(); setPlaying(!playing); }
+  else if (e.key === 'ArrowRight' && e.target !== track) { e.preventDefault(); jumpShot(Math.min(SH.length - 1, curShot.i + 1)); }
+  else if (e.key === 'ArrowLeft' && e.target !== track) { e.preventDefault(); const st = Tnow - curShot.t0 > 1 ? curShot.i : Math.max(0, curShot.i - 1); jumpShot(st); }
+  else if (e.key === 'PageDown') { e.preventDefault(); $('#bNext').click(); }
+  else if (e.key === 'PageUp') { e.preventDefault(); $('#bPrev').click(); }
+});
+
+function fmt(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+function renderPanel() {
+  const n = curShot.step, st = STEPS[n - 1];
+  $('#pKick').textContent = tr('step').replace('{n}', n);
+  $('#pTitle').textContent = tx(st.t); $('#pSub').textContent = tx(st.sub);
+  $('#pParts').innerHTML = st.parts.map(p => `<span${p.g ? ' class="g"' : ''}>${tx(p)}</span>`).join('');
+  $('#pNotes').innerHTML = st.notes.map(x => `<li>${tx(x)}</li>`).join('');
+  $('#pOps').innerHTML = STEP_T[n - 1].shots.map((s, j) => `<li><button type="button" data-i="${s.i}" data-n="${n}.${j + 1}">${tx(s.cap)}</button></li>`).join('');
+  document.querySelectorAll('#stepnav button').forEach(b => { if (+b.dataset.s === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+}
+$('#pOps').onclick = e => { const b = e.target.closest('button'); if (b) jumpShot(+b.dataset.i); };
+function renderShot() {
+  const n = curShot.step, j = STEP_T[n - 1].shots.indexOf(curShot) + 1;
+  $('#capN').textContent = `${n}.${j}`;
+  $('#capT').textContent = tx(curShot.cap);
+  $('#capS').textContent = tx(STEPS[n - 1].t);
+  document.querySelectorAll('#pOps button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.i === curShot.i)));
+  const cur = document.querySelector('#pOps button[aria-current="true"]');
+  if (cur && matchMedia('(min-width:900px)').matches) cur.scrollIntoView({ block: 'nearest' });
+}
+function renderTrack() {
+  STEP_T.forEach((s, i) => {
+    const f = clamp01((Tnow - s.t0) / (s.t1 - s.t0)), el = segEls[i];
+    el.firstChild.style.width = (f * 100) + '%';
+    el.classList.toggle('cur', i + 1 === curShot.step); el.classList.toggle('done', f >= 1);
+  });
+  $('#ptime').textContent = `${fmt(Tnow)} / ${fmt(TOTAL)}`;
+  track.setAttribute('aria-valuenow', String(Math.round(Tnow)));
+  track.setAttribute('aria-valuetext', `${curShot.step}/9 · ${fmt(Tnow)}`);
+}
+function applyStatic() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = tr('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = tr(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nAria)); });
+  $('#langBtn').textContent = lang === 'zh' ? 'EN' : '中文';
+  $('#langBtn').setAttribute('aria-label', lang === 'zh' ? 'Switch to English' : '切换到中文');
+  track.setAttribute('aria-label', lang === 'zh' ? '时间轴' : 'Timeline');
+  LBL.forEach(L => { L.box.textContent = tx(L.text); }); DIMS.forEach(d => { d.el.textContent = tx(d.text); });
+  renderPanel(); renderShot();
+}
+$('#langBtn').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('a1-lang', lang); } catch (e) {} applyStatic(); };
+
+/* ================= theme, resize, loop ================= */
+function applyTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  const col = n => new THREE.Color(cs.getPropertyValue(n).trim() || '#888');
+  scene.background = col('--scene'); floorMat.color = col('--floor'); M.dim.color = col('--accent');
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.setViewOffset(w, h, 0, Math.round(h * 0.1), w, h);   // lift the scene above the caption
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+const proj = new THREE.Vector3();
+function placeLabels() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const doOne = (L, el) => {
+    if (!L.on) { if (!el.hidden) el.hidden = true; return; }
+    proj.copy(L.local); L.parent.localToWorld(proj); proj.project(camera);
+    if (proj.z > 1 || proj.z < -1) { el.hidden = true; return; }
+    el.hidden = false;
+    el.style.transform = `translate(${((proj.x + 1) / 2 * w).toFixed(1)}px, ${((1 - proj.y) / 2 * h).toFixed(1)}px)${el.classList.contains('dl') ? ' translate(-50%,-50%)' : ''}`;
+  };
+  LBL.forEach(L => doOne(L, L.el)); DIMS.forEach(d => doOne(d, d.el));
+}
+
+const clock = new THREE.Clock();
+let first = true;
+function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 0.05); clockT += dt;
+  if (playing) {
+    let T = Tnow + dt * speed;
+    const st = STEP_T[curShot.step - 1];
+    if (autoPause && Tnow < st.t1 - 0.01 && T >= st.t1 - 0.01 && curShot.step < 9) { T = st.t1 - 0.005; setPlaying(false); }
+    if (T >= TOTAL) { T = TOTAL; setPlaying(false); }
+    Tnow = T; dirty = true;
+  }
+  if (dirty) {
+    const prev = curShot;
+    curShot = evaluate(Tnow); dirty = false;
+    if (curShot !== prev || lastShot < 0) {
+      if (playing && userCam) resumeCam();
+      if (curShot.step !== lastStep) { lastStep = curShot.step; renderPanel(); }
+      renderShot(); lastShot = curShot.i;
+    }
+    renderTrack();
+  } else if (drill.visible) placeTools();
+  // marker pulse
+  const pulse = 1 + 0.22 * Math.sin(clockT * 7);
+  MARKERS.forEach(m => { if (m.visible) m.scale.setScalar(m.userData.warn ? pulse * 1.5 : pulse); });
+  stepCam(dt, first); first = false;
+  controls.update();
+  renderer.render(scene, camera);
+  placeLabels();
+}
+
+applyTheme();
+resize();
+{
+  const q = new URLSearchParams(location.search), s = +q.get('step');
+  if (s >= 1 && s <= 9) Tnow = STEP_T[s - 1].t0 + 0.001;
+  if (q.has('debug')) window.__asm = { setT: t => { setT(t); }, play: setPlaying, SH, STEP_T };
+}
+curShot = evaluate(Tnow); lastStep = curShot.step; lastShot = curShot.i;
+applyStatic(); renderTrack();
+setPlaying(!reduceMotion);
+loop();
+})();
+</script>
+</body>
+</html>
