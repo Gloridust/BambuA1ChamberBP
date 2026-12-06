@@ -120,6 +120,12 @@ ul.notes li::marker{color:var(--k-warn)}
 .opt{display:flex;align-items:center;gap:8px;font-size:13px}
 .opt input{accent-color:var(--accent)}
 
+/* video recording mode */
+body.rec .app{grid-template-columns:1fr}
+body.rec .panel,body.rec .topbtns,body.rec .camBtn,body.rec .pbtn,body.rec .ptime,body.rec .psel{display:none!important}
+body.rec .player{padding:8px 14px;pointer-events:none}
+body.rec .track{height:22px}
+body.rec .caption{bottom:52px}
 @media (max-width:899px){
   html,body{height:auto}
   .app{display:block;height:auto}
@@ -207,7 +213,7 @@ const UI = {
     parts: '本步用料与工具', ops: '分镜（点击跳转）', notes: '注意', step: '第 {n} 步 / 共 9 步',
     autopause: '每一步播完自动暂停（方便边看边做）', showlabels: '显示 3D 标注',
     keys: '空格 播放/暂停 · ←/→ 上/下一个分镜 · PgUp/PgDn 上/下一步 · 拖动画面可旋转，滚轮缩放',
-    links: '对照：<a href="index.html">交互 3D 模型 / BOM</a> · <a href="drawings/A1-enclosure-manual-zh.pdf" target="_blank" rel="noopener">PDF 组装说明书</a> · <a href="drawings/A1-enclosure-drawings-zh.pdf" target="_blank" rel="noopener">加工图纸</a>'
+    links: '视频版（MP4，可下载离线看）：<a href="video/A1-enclosure-assembly-zh.mp4">中文</a> · <a href="video/A1-enclosure-assembly-en.mp4">English</a><br>对照：<a href="index.html">交互 3D 模型 / BOM</a> · <a href="drawings/A1-enclosure-manual-zh.pdf" target="_blank" rel="noopener">PDF 组装说明书</a> · <a href="drawings/A1-enclosure-drawings-zh.pdf" target="_blank" rel="noopener">加工图纸</a>'
   },
   en: {
     title: 'A1 Wooden Enclosure · 3D assembly animation', h1: '3D assembly animation', sub: 'Bambu Lab A1 enclosure · plain strips + twin-wall panels · screwed version',
@@ -216,11 +222,13 @@ const UI = {
     parts: 'Parts and tools', ops: 'Shots (click to jump)', notes: 'Watch out', step: 'Step {n} of 9',
     autopause: 'Pause at the end of each step (so you can build along)', showlabels: 'Show 3D labels',
     keys: 'Space play/pause · ←/→ previous/next shot · PgUp/PgDn previous/next step · drag to orbit, scroll to zoom',
-    links: 'See also: <a href="index.html">interactive 3D model / BOM</a> · <a href="drawings/A1-enclosure-manual-en.pdf" target="_blank" rel="noopener">PDF assembly manual</a> · <a href="drawings/A1-enclosure-drawings-en.pdf" target="_blank" rel="noopener">timber drawings</a>'
+    links: 'Video version (MP4, download to watch offline): <a href="video/A1-enclosure-assembly-en.mp4">English</a> · <a href="video/A1-enclosure-assembly-zh.mp4">中文</a><br>See also: <a href="index.html">interactive 3D model / BOM</a> · <a href="drawings/A1-enclosure-manual-en.pdf" target="_blank" rel="noopener">PDF assembly manual</a> · <a href="drawings/A1-enclosure-drawings-en.pdf" target="_blank" rel="noopener">timber drawings</a>'
   }
 };
 let lang = 'zh';
 try { const s = localStorage.getItem('a1-lang'); lang = s || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'); } catch (e) { lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en'; }
+const QS = new URLSearchParams(location.search), REC = QS.has('record');
+if (QS.get('lang')) lang = QS.get('lang');
 if (!UI[lang]) lang = 'zh';
 const tr = k => UI[lang][k];
 const tx = o => (o == null ? '' : typeof o === 'string' ? o : o[lang]);
@@ -279,7 +287,7 @@ const AX_Y = V(0, 1, 0), AX_Z = V(0, 0, 1);
 
 /* ================= three setup ================= */
 const stage = $('#stage');
-const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, preserveDrawingBuffer: REC });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 5, 40000);
@@ -1587,7 +1595,10 @@ const clock = new THREE.Clock();
 let first = true;
 function loop() {
   requestAnimationFrame(loop);
-  const dt = Math.min(clock.getDelta(), 0.05); clockT += dt;
+  tick(Math.min(clock.getDelta(), 0.05));
+}
+function tick(dt) {
+  clockT += dt;
   if (playing) {
     let T = Tnow + dt * speed;
     const st = STEP_T[curShot.step - 1];
@@ -1623,8 +1634,14 @@ resize();
 }
 curShot = evaluate(Tnow); lastStep = curShot.step; lastShot = curShot.i;
 applyStatic(); renderTrack();
-setPlaying(!reduceMotion);
-loop();
+if (REC) {
+  // video recording: the page renders one frame per call at a fixed time step (see drawings/record.js)
+  document.body.classList.add('rec');
+  window.__rec = { STEP_T: STEP_T.map(s => ({ t0: s.t0, t1: s.t1 })), TOTAL, frame(T, dt) { Tnow = Math.max(0, Math.min(TOTAL, T)); dirty = true; tick(dt); } };
+} else {
+  setPlaying(!reduceMotion);
+  loop();
+}
 })();
 </script>
 </body>

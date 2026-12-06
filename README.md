@@ -5,7 +5,7 @@
 用 30×40 木方（云杉或松木）做骨架、底面一块平板、其余五面装 3 mm 或 4 mm 透明阳光板（中空 PC 板）、正面合页门，给拓竹 A1（非 mini）做一个封箱。
 
 - **3D 交互模型**：[`docs/index.html`](docs/index.html)。在线打开：<https://gloridust.github.io/BambuA1ChamberBP/>（GitHub Pages），或直接用浏览器打开本地文件。可以开关门、爆炸视图、分步装配、点部件看规格；改尺寸后 BOM 和空间检查会一起重算。页面右上角可切换中文 / EN。
-- **3D 安装动画**：[`docs/assembly.html`](docs/assembly.html)，在线：<https://gloridust.github.io/BambuA1ChamberBP/assembly.html>。按说明书的 9 步逐镜头演示：哪里划线打孔（红圈 = 木头 Ø3 引孔，蓝圈 = 阳光板 Ø6 孔，紫圈 = Ø50 过线孔）、哪里涂白乳胶（黄色）、哪里不能涂胶，带尺寸标注和钻孔 / 拧螺丝动画；可暂停、拖动时间轴、每步结束自动暂停，中英双语。
+- **3D 安装动画**：[`docs/assembly.html`](docs/assembly.html)，在线：<https://gloridust.github.io/BambuA1ChamberBP/assembly.html>。按说明书的 9 步逐镜头演示：哪里划线打孔（红圈 = 木头 Ø3 引孔，蓝圈 = 阳光板 Ø6 孔，紫圈 = Ø50 过线孔）、哪里涂白乳胶（黄色）、哪里不能涂胶，带尺寸标注和钻孔 / 拧螺丝动画；可暂停、拖动时间轴、每步结束自动暂停，中英双语。视频版（MP4，约 8 分钟）：[中文](docs/video/A1-enclosure-assembly-zh.mp4) / [English](docs/video/A1-enclosure-assembly-en.mp4)。
 - **采购清单**：[`bom.csv`](bom.csv)（中文）/ [`bom.en.csv`](bom.en.csv)（英文），可直接用 Excel 或 Numbers 打开。
 - **组装说明书（PDF，13 页，按步骤配图）**：[中文](docs/drawings/A1-enclosure-manual-zh.pdf) / [English](docs/drawings/A1-enclosure-manual-en.pdf)。零件清点、工具、9 个装配步骤（钻板 → 框架 → 装板 → 门 → 合页搭扣 → 放 A1）、使用与维护。
 - **木料加工图纸（PDF，5 页，可直接发给木料店）**：[中文](docs/drawings/A1-enclosure-drawings-zh.pdf) / [English](docs/drawings/A1-enclosure-drawings-en.pdf)。纯木方版：木料店只需按长度锯切，不开槽；含下料表、三视图、门框与安装节点、透明板开孔。
@@ -312,6 +312,7 @@
 |---|---|
 | `docs/index.html` | three.js 交互 3D 模型，中英双语（参数化：外框宽、深、立柱高） |
 | `docs/assembly.html` | three.js 3D 安装动画：9 步分镜，标出打孔位置、涂胶位置和螺丝顺序，中英双语 |
+| `docs/video/*.mp4` | 安装动画的视频版（中 / 英），由 `node drawings/record.js zh` / `en` 逐帧渲染（需 Playwright + ffmpeg） |
 | `bom.csv` / `bom.en.csv` | 最终 BOM，中文 / 英文（默认尺寸 640×700×600） |
 | `README.en.md` | 英文说明 |
 | `docs/drawings/A1-enclosure-drawings-*.pdf` | 木料加工图纸（纯木方版，默认），中文 / 英文 |
